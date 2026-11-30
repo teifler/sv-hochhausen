@@ -1,20 +1,28 @@
 /* =========================================================
    Formulare: Versand per fetch (ohne Neuladen), Fallback =
    normales Absenden. Spamschutz: Honeypot + Zeitstempel +
-   ALTCHA (components/SpamCheck.astro, public/api/_altcha.php).
+   ALTCHA (components/SpamCheck.astro, public/api/_altcha.php) –
+   das Widget wird erst bei Bedarf nachgeladen (loadAltcha).
    ========================================================= */
-import 'altcha'
-import 'altcha/i18n/de'
-
-/* Deutsche Texte des Widgets in Du-Form (wie die übrige Website) */
-const altcha = globalThis.$altcha
-altcha.i18n.set('de', {
-  ...altcha.i18n.get('de'),
-  error: 'Prüfung fehlgeschlagen. Bitte versuch es noch einmal.',
-  expired: 'Prüfung abgelaufen. Bitte setz den Haken noch einmal.',
-})
-/* Entwicklung (astro dev) und Vorschau laufen ohne PHP: Widget nur simulieren */
-if (import.meta.env.DEV || window.SVH_PREVIEW) altcha.defaults.set({ test: true })
+/* ALTCHA-Widget (≈ 120 kB) erst laden, wenn das Formular in die Nähe kommt oder ein Feld den Fokus bekommt –
+   nicht schon beim Seitenaufruf: schnellerer Seitenaufbau, weniger Daten für alle, die nur lesen. */
+let altchaReady = null
+function loadAltcha() {
+  altchaReady ||= import('altcha')
+    .then(() => import('altcha/i18n/de'))
+    .then(() => {
+      /* Deutsche Texte des Widgets in Du-Form (wie die übrige Website) */
+      const altcha = globalThis.$altcha
+      altcha.i18n.set('de', {
+        ...altcha.i18n.get('de'),
+        error: 'Prüfung fehlgeschlagen. Bitte versuch es noch einmal.',
+        expired: 'Prüfung abgelaufen. Bitte setz den Haken noch einmal.',
+      })
+      /* Entwicklung (astro dev) und Vorschau laufen ohne PHP: Widget nur simulieren */
+      if (import.meta.env.DEV || window.SVH_PREVIEW) altcha.defaults.set({ test: true })
+    })
+  return altchaReady
+}
 
 const OK_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14.01l-3-3"/></svg>'
@@ -72,6 +80,32 @@ function setupCaptcha(form) {
   })
   /* Abgelaufen (nach 30 Minuten): zurücksetzen – beim nächsten Klick ins Formular startet die Prüfung neu */
   widget.addEventListener('expired', () => widget.reset?.())
+
+  /* Nachladen: Formular kommt in die Nähe des Bildschirms oder ein Feld bekommt den Fokus. Lag der Fokus schon
+     im Formular, bevor das Widget da war, die Prüfung gleich starten (auto="onfocus" hätte ihn verpasst). */
+  let ready = false
+  const start = () =>
+    loadAltcha().then(
+      () => {
+        if (ready) return
+        ready = true
+        if (form.contains(document.activeElement) && widget.getState?.() === 'unverified') widget.verify?.()
+      },
+      () => useWord(),
+    )
+  form.addEventListener('focusin', start, { once: true })
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((en) => en.isIntersecting)) {
+          io.disconnect()
+          start()
+        }
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(form)
+  } else start()
   return widget
 }
 

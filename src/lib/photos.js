@@ -83,20 +83,37 @@ export function usedOnPage(request) {
 
 const cache = new Map()
 
-/** Eigenes Foto (Astro-Asset) optimieren → { src, srcset, width, height } */
-export async function optimizeOwn(meta, { width = 1200, widths, quality = 72 } = {}) {
+/* AVIF-Qualität: 50 ist der sharp-Standard und entspricht optisch etwa WebP 70 – bei rund 40 % weniger Bytes */
+const AVIF_QUALITY = 50
+
+/**
+ * Eigenes Foto (Astro-Asset) optimieren → { src, srcset, width, height, avifSrcset? }
+ * maxAspect (Höhe ÷ Breite): Ist das Foto höher als der Rahmen, der es zeigt (z. B. Hochformat im
+ * 16:9-Kasten), wird es mittig auf dieses Format zugeschnitten. Sonst lädt der Browser Pixel, die
+ * object-fit: cover ohnehin abschneidet (Hochformat 2:3 im 16:9-Rahmen = 62 % umsonst).
+ * avif: zusätzlich AVIF-Varianten erzeugen (für <picture><source type="image/avif">, WebP bleibt Rückfall
+ * für ältere Browser, z. B. iOS < 16.4).
+ */
+export async function optimizeOwn(meta, { width = 1200, widths, quality = 72, maxAspect, avif = false } = {}) {
   const w = Math.min(width, meta.width)
   const ws = (widths || [Math.round(w / 2), w])
     .map((x) => Math.min(x, meta.width))
     .filter((x, i, a) => a.indexOf(x) === i)
-  const key = `${meta.src}|${w}|${ws.join(',')}|${quality}`
+  const crop = maxAspect > 0 && meta.height / meta.width > maxAspect * 1.02
+  const h = Math.round((crop ? maxAspect : meta.height / meta.width) * w)
+  const key = `${meta.src}|${w}|${ws.join(',')}|${quality}|${crop ? maxAspect : ''}|${avif}`
   if (cache.has(key)) return cache.get(key)
-  const img = await getImage({ src: meta, width: w, widths: ws, format: 'webp', quality })
+  const base = { src: meta, width: w, ...(crop ? { height: h, fit: 'cover' } : {}), widths: ws }
+  const [img, av] = await Promise.all([
+    getImage({ ...base, format: 'webp', quality }),
+    avif ? getImage({ ...base, format: 'avif', quality: AVIF_QUALITY }) : null,
+  ])
   const result = {
     src: img.src,
     srcset: img.srcSet?.attribute || '',
+    avifSrcset: av?.srcSet?.attribute || '',
     width: w,
-    height: Math.round((meta.height / meta.width) * w),
+    height: h,
   }
   cache.set(key, result)
   return result
@@ -104,19 +121,22 @@ export async function optimizeOwn(meta, { width = 1200, widths, quality = 72 } =
 
 /**
  * Optimiertes Foto für ein Thema oder null (→ Grafik).
- * @param {object} o  width/widths/quality, avoid (Set aus usedOnPage), clean (kein Poster)
+ * @param {object} o  width/widths/quality, avoid (Set aus usedOnPage), clean (kein Poster),
+ *                    maxAspect (Höhe ÷ Breite des Rahmens → höhere Fotos werden zugeschnitten),
+ *                    avif (Standard true: zusätzlich AVIF für <picture>)
  */
 export async function optimizedPhoto(
   theme,
   seed = 0,
-  { width = 1200, widths, quality = 70, avoid = null, clean = false, minScale = 0.6 } = {},
+  { width = 1200, widths, quality = 70, avoid = null, clean = false, minScale = 0.6, maxAspect, avif = true } = {},
 ) {
   const s = Math.abs(Number(seed) || 0)
   const list = candidates(theme, s, { clean, minWidth: Math.round(width * minScale) })
   const pick = list.find((c) => !avoid || !avoid.has(c.key))
   if (!pick) return null
   avoid?.add(pick.key)
-  if (pick.own) return { ...(await optimizeOwn(pick.meta, { width, widths, quality })), own: true }
+  const opts = { width, widths, quality, maxAspect, avif }
+  if (pick.own) return { ...(await optimizeOwn(pick.meta, opts)), own: true }
   if (HOTLINK && !pick.meta) {
     const ws = widths || [Math.round(width / 2), width]
     return {
@@ -127,5 +147,5 @@ export async function optimizedPhoto(
       hotlink: true,
     }
   }
-  return optimizeOwn(pick.meta, { width, widths, quality })
+  return optimizeOwn(pick.meta, opts)
 }

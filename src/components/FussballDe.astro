@@ -3,6 +3,7 @@
 import Icon from './Icon.astro'
 import { fussballde } from '../data/fussballde.js'
 import { fmtLong } from '../lib/format.js'
+import SlashBreak from './SlashBreak.astro'
 
 const team = fussballde.teams[0]
 const s = fussballde.standing
@@ -25,7 +26,9 @@ const widgets = fussballde.widgets
     <Icon name="ball" />
   </span>
   <div>
-    <div class="svh-fbde__team">{team.nameLong}</div>
+    <div class="svh-fbde__team">
+      <SlashBreak text={team.nameLong} />
+    </div>
     <div class="svh-fbde__meta">
       <span>
         <Icon name="trophy" />

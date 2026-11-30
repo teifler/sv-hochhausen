@@ -21,8 +21,11 @@ const cats = Object.keys(newsCategories).filter((c) => newsSorted.some((n) => n.
     seed={2}
   />
 
-  <section class="svh-section">
+  <section class="svh-section" aria-labelledby="news-heading">
     <div class="svh-container">
+      <h2 class="svh-visually-hidden" id="news-heading">
+        Alle Beiträge
+      </h2>
       <div
         class="svh-gallery-filter"
         data-filter-group

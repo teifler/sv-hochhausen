@@ -4,6 +4,7 @@ import GuestCrest from '../GuestCrest.astro'
 import Icon from '../Icon.astro'
 import { fussballde } from '../../data/fussballde.js'
 import { fmtLongWeekday, fmtTime } from '../../lib/format.js'
+import SlashBreak from '../SlashBreak.astro'
 
 interface Props {
   match: any | null
@@ -27,7 +28,9 @@ const url = m?.teamData?.url || team?.url || fussballde.clubUrl
           ) : (
             <GuestCrest class="svh-match__crest" label={m.home} />
           )}
-          <b>{m.home}</b>
+          <b>
+            <SlashBreak text={m.home} />
+          </b>
         </div>
         <span class="svh-match__vs">vs</span>
         <div class="svh-match__team">
@@ -36,7 +39,9 @@ const url = m?.teamData?.url || team?.url || fussballde.clubUrl
           ) : (
             <Logo class="svh-match__crest" size={78} title="SV Hochhausen" />
           )}
-          <b>{m.away}</b>
+          <b>
+            <SlashBreak text={m.away} />
+          </b>
         </div>
       </div>
       <div class="svh-match__info">
@@ -62,7 +67,9 @@ const url = m?.teamData?.url || team?.url || fussballde.clubUrl
     </>
   ) : (
     <div class="svh-match__empty">
-      <b>{team?.name}</b>
+      <b>
+        <SlashBreak text={team?.name} />
+      </b>
       <span>{team?.league}</span>
       <p>Alle Spiele, Ergebnisse und die Tabelle findest du tagesaktuell bei fussball.de.</p>
     </div>

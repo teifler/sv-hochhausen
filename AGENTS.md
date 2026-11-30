@@ -58,7 +58,7 @@ Nordic Walking, Wandern) gleichwertig darstellen.
   `.htaccess` (Integration in `astro.config.mjs`, Inhalt aus `src/lib/htaccess.js`).
 - **Webspace:** Apache + PHP (≥ 7.4). Kontakt- und Spendenformular sind PHP-Dateien in `public/api/` (Abschnitt 6.5).
 - `@astrojs/sitemap`, `qrcode` (GiroCode), `altcha` (Spamschutz-Widget, Version fest gepinnt), Fontsource (Inter
-  Variable, Barlow Condensed 500/600/700) – Schriften lokal.
+  Variable, Barlow Condensed 600/700; `font-weight: 500` fällt automatisch auf 600) – Schriften lokal.
 - Kein UI-Framework. Interaktivität = Vanilla-JS-Module in `src/scripts/`, eingebunden über `<script>` in Komponenten
   (Astro bündelt & dedupliziert). Progressive Enhancement: `html.js`-Klasse wird inline im `<head>` gesetzt.
 - Frontmatter der `.astro`-Dateien nutzt etwas TypeScript (`interface Props`), der Rest ist JavaScript (ESM).
@@ -142,19 +142,24 @@ Wiederholung. (2) **Größen-Check**: Foto nur, wenn `meta.width ≥ width × mi
 Sportkarten, Mosaik); bei nicht-clean Slots kommen Poster zuerst (neueste Saison). (4) Bestes zuerst: eigene Fotos nach
 Größe, Stock in kuratierter Reihenfolge.
 
-Props: `clean`, `photo={false}` (immer Grafik – z. B. Sportstätten-Karten, Instagram-Teaser, Start-Mosaik), `minScale`.
+Props: `clean`, `photo={false}` (immer Grafik – z. B. Sportstätten-Karten, Instagram-Teaser, Start-Mosaik), `minScale`,
+`maxAspect` (Höhe ÷ Breite des Rahmens: höhere Fotos werden beim Build mittig zugeschnitten – `Media` setzt es aus
+`ratio`, Seitenköpfe/Hero/Mosaik 0.75, Sportkarten 1; spart bei Hochformat-Fotos bis zu zwei Drittel der Bytes).
 Vereinsfotos stammen von der alten Website bzw. fussball.de (Teamfoto 2024/25); Titel/Datum/Unterschrift in
 `data/gallery.js`. Galerie (`lib/gallery.js`) = alle eigenen Fotos + Instagram, ohne Stock; Startseite „Momente“ = 8
 neueste (Bereich erst ab 4 Fotos). Fußballseite zeigt das neueste Poster als Mannschaftsfoto. Pexels-Dateien sind in
 `.gitignore`, `scripts/prebuild.mjs` lädt sie beim Build. Jedes Bild hat `svh-img`.
+Fotos kommen als `<picture class="svh-pic">` mit AVIF-Quelle (Qualität 50, ≈ 40 % kleiner) und WebP-`<img>` als
+Rückfall (iOS < 16.4). `.svh-pic` hat `display: contents` – CSS wie `.svh-hero__bg img { height: 100% }` greift
+weiter; Selektoren mit `> img` funktionieren bei Fotos daher **nicht**. AVIF macht den Build langsamer (~1 min).
 
 **Vorschau-Modus** `SVH_HOTLINK=1 npm run build:local`: Stockfotos vom Pexels-CDN mit `onerror`-Fallback auf die Grafik –
 nur für Vorschau-Dateien, nie für die Live-Seite (Datenschutz: keine Drittanfragen).
 
 ### 6.3 Wappen, Social, Einbettungen
 
-- Wappen: `src/assets/wappen.png` (Original, transparent, 201×240) → `components/Logo.astro` (WebP 1x/2x/3x, Fallback
-  gezeichneter Platzhalter). Abgeleitet: `public/wappen.png` (JSON-LD), `public/favicon.ico`, `favicon-192.png`,
+- Wappen: `src/assets/wappen.png` (Original, transparent, 201×240) → `components/Logo.astro` (WebP in festen Breiten
+  40/80/120/201 + `sizes` → Header, Menü und Footer teilen sich eine Datei; Fallback gezeichneter Platzhalter). Abgeleitet: `public/wappen.png` (JSON-LD), `public/favicon.ico`, `favicon-192.png`,
   `apple-touch-icon.png`, `public/og.jpg` (1200×630).
 - Instagram: `prebuild.mjs` lädt Behold-JSON (`INSTAGRAM_FEED_URL`) oder Graph API (`INSTAGRAM_TOKEN`), speichert
   Bilder + `feed.json` in `src/assets/instagram/` (gitignored); `lib/instagram.js` + `components/InstagramFeed.astro`.
@@ -174,12 +179,17 @@ nur für Vorschau-Dateien, nie für die Live-Seite (Datenschutz: keine Drittanfr
 
 `styles/parts/motion.css` (zuletzt importiert) + `scripts/motion.js` (aus `site.js` importiert).
 View Transitions (`@view-transition`), Hero-Einstieg (gestaffelt) + Ken Burns (`.svh-hero__bg img`,
-`.svh-pagehero__bg img`), Titel-Schimmer, Scroll-Hinweis, Laufband `.svh-ticker`, Scroll-Fortschritt (`--svh-p` auf
-`<html>` → Header-Leiste `.svh-progress` + Ring `.svh-totop__ring`), Button-Lichtkante, Karten-Spotlight (`--mx/--my`),
+`.svh-pagehero__bg img`), Titel-Schimmer, Scroll-Hinweis, Laufband `.svh-ticker`, Scroll-Fortschritt (`--svh-p` direkt
+auf Header-Leiste `.svh-progress` + Ring `.svh-totop__ring` – nicht auf `<html>`, sonst rechnet jeder Scroll-Frame die
+Styles der ganzen Seite neu), Button-Lichtkante, Karten-Spotlight (`--mx/--my`),
 Zähler `[data-count]`, Countdown `[data-countdown="JJJJ-MM-TTTHH:MM"]`, Wochenplan `[data-weekday]` → `.is-today`,
 Parallax `[data-parallax]`.
-**Achtung:** auf `.svh-img` nie `animation: none` setzen (würde Ken Burns überschreiben) – Einblenden läuft über
-`.js .svh-img:not(.is-loaded)`. Alles respektiert `prefers-reduced-motion`.
+**Achtung:** auf `.svh-img` nie `animation: none` setzen (würde Ken Burns überschreiben). Bilder sind ohne Zutun
+sichtbar; `motion.js` setzt `.is-pending` (unsichtbar, Einblenden beim Laden) per IntersectionObserver **nur** auf
+Bilder, die beim Start noch nicht geladen und außerhalb des Bildschirms sind. Nie Bilder im ersten Bildschirm per
+CSS verstecken, bis JS läuft – das verzögert den LCP um die Ladezeit des Skripts. Beim Start keine Layout-Werte lesen
+(`getBoundingClientRect`, `scrollHeight`), sondern per `requestAnimationFrame`/IntersectionObserver – sonst entsteht
+eine lange Aufgabe (Total Blocking Time). Alles respektiert `prefers-reduced-motion`.
 
 ### 6.5 Spenden & Formulare
 
@@ -201,7 +211,9 @@ Parallax `[data-parallax]`.
   (kein JS), wird bewusst **nicht** geblockt. Header-Injection: einzeilige Felder via `svh_line()`, Namen im `Reply-To`
   gequotet bzw. RFC-2047-kodiert. Abgedeckt durch `tests/e2e/formulare.spec.js` (läuft mit PHP in der CI).
 - Spamschutz **ALTCHA** (Proof-of-Work, selbst gehostet, keine Cookies, keine fremden Server): `components/SpamCheck.astro`
-  (`<altcha-widget auto="onfocus">` + Ersatzfeld `spamcheck`), `scripts/forms.js` (Widget, Du-Texte, Umschalten),
+  (`<altcha-widget auto="onfocus">` + Ersatzfeld `spamcheck`), `scripts/forms.js` (Widget, Du-Texte, Umschalten; das
+  Widget-Skript (≈ 120 kB) wird erst nachgeladen, wenn das Formular in die Nähe kommt oder ein Feld den Fokus bekommt –
+  bis dahin hält ein 74-px-Platzhalter den Platz frei),
   `public/api/altcha.php` (GET → signierte Aufgabe), `public/api/_altcha.php` (Erzeugen/Prüfen, PHP ≥ 7.4 – gleiches
   Verfahren wie die offizielle Bibliothek `altcha-org/altcha` v2, die PHP 8.1 + Composer bräuchte). PBKDF2/SHA-256,
   „Deterministic Mode“, 5000 Runden × 1000–2000 Versuche (≈ 1–2 s am Desktop; die Doku-Empfehlung 5000–10000 dauerte
@@ -231,11 +243,19 @@ Parallax `[data-parallax]`.
 
 ## 7. Design-System
 
+- Schriften: Inter Variable (Text) + Barlow Condensed (Überschriften) per Fontsource, `font-display: swap`. Bis sie
+  geladen sind, greifen `SVH Text Fallback`/`SVH Display Fallback` (`variables.css`): lokales Arial/Liberation
+  Sans/Roboto, per `size-adjust`/`ascent-override` auf die Maße der Webfont skaliert → kein Umbruch-Sprung (CLS).
+  Neue Schrift oder neuer Schnitt → Werte neu messen (fontTools, Kommentar in `variables.css`).
 - Präfix **`svh-`**, BEM-artig (`svh-card__title`, `svh-btn--primary`). Tokens in `src/styles/variables.css`
   (Rot `--svh-red #c8102e`, Blau `--svh-blue #1d4fb8`, Ink `#171a20`, `--svh-tricolor` = Vereinsstreifen).
 - Reihenfolge der Bausteine: `src/styles/global.css`. Neue Bausteine in `parts/extras.css` ergänzen.
 - Breakpoints: Desktop-Navigation ab 1101 px (darunter Burger), Raster 1000/820/560 px, keine horizontale Scrollbar
-  (360–1536 px getestet).
+  (320–1536 px getestet). `html`/`body` haben `overflow-x: clip`: zu breiter Inhalt erzeugt keine Scrollbar, sondern
+  wird **abgeschnitten** – daher Grid-Spalten mit `minmax(0, 1fr)` bzw. `minmax(min(100%, Npx), 1fr)` und
+  `.svh-grid > * { min-width: 0 }`; lange Namen mit „/“ über `components/SlashBreak.astro` umbrechbar machen.
+- `.svh-section` und `.svh-footer` haben `content-visibility: auto` (spart Style/Layout außerhalb des Bildschirms).
+  Folge: Containment – **kein `position: fixed` innerhalb von `.svh-section`** (Modal, Lightbox, Menü liegen außerhalb).
 - Wappen = Original (siehe 6.3); `img.svh-logo` mit `object-fit: contain` in quadratischen Boxen.
 - Einblenden beim Scrollen: `.js .svh-reveal` (+ `--zoom`, `data-delay`) per IntersectionObserver. Nur
   `transform`/`opacity` animieren; `prefers-reduced-motion` wird respektiert.
@@ -266,8 +286,9 @@ ALTCHA-Schlüsseldatei).
 Neue reine Logik gehört in `src/lib/` bzw. `src/scripts/` als DOM-freies Modul mit Test – DOM-Code (z. B. `modal.js`)
 importiert sie nur.
 
-**E2E** (`tests/e2e/`): `seiten` – jede Seite der Sitemap lädt mit Status 200, Titel, `<h1>`, ohne Konsolenfehler, ohne
-horizontale Scrollbar, **ohne Anfrage an fremde Server**, mit `lang="de"`, Beschreibung, Canonical auf die www-Adresse,
+**E2E** (`tests/e2e/`): Seitenliste aus `pages.js` (Sitemap + `noindex`-Seiten wie Danke/Fehler/Suche, die bewusst
+nicht in der Sitemap stehen – ein Test prüft das). `seiten` – jede Seite lädt mit Status 200, Titel, `<h1>`, ohne Konsolenfehler, ohne
+horizontale Scrollbar und ohne abgeschnittenen Inhalt (`body.scrollWidth`), **ohne Anfrage an fremde Server**, mit `lang="de"`, Beschreibung, Canonical auf die www-Adresse,
 `og:image`, gültigem JSON-LD und ohne kaputte Bilder; 404-Seite. `barrierefreiheit` – axe-core (WCAG 2.1 AA, Stufen
 serious/critical) auf jeder Seite, mit reduzierter Bewegung gemessen. `links` – jeder interne Link und Anker auf jeder
 Seite existiert, keine absoluten Links auf die Vereinsdomain. `komponenten` – Galerie-Lightbox (Pfeiltasten, Escape,
@@ -278,6 +299,12 @@ Suche (ß/ss), Termin-Modal + `.ics`-Download, Facebook erst nach Klick, Weiterl
 bzw. Spamschutz-Wort), Mail-Inhalt, Header-Injection, Honeypot, Zeitsperre, ALTCHA (Aufgabe, mit `altcha/lib` signierte
 Lösung, Wiederholung, abgelaufen, fremder Schlüssel, verändert), Validierung, gesperrte Interna. Neue Seiten deckt die
 Sitemap automatisch ab.
+
+**Lighthouse** (Ziel: 100 in allen vier Kategorien, mobil und desktop): gegen den Produktions-Build (`npm run build`,
+mit Fotos) messen, nicht gegen `astro dev`. Der Testserver muss wie der Webspace **HTTP/2 + gzip** sprechen – über
+HTTP/1.1 simuliert Lighthouse zusätzliche Verbindungsaufbauten und meldet mobil ~0,5 s schlechteren LCP. Total
+Blocking Time schwankt mit der Last des Rechners stark (CPU-Benchmark im Bericht beachten); knappe Werte mehrfach
+messen. LCP-Bild ist auf fast allen Seiten das Kopfbild: nie per CSS/JS verstecken, `eager` lassen, klein halten.
 
 **Ausgabe vergleichen:** Bei Umbauten an Templates/Formatierung den Build vorher/nachher vergleichen
 (`dist/` kopieren, neu bauen, `diff -r`). Der statische Build ist deterministisch.

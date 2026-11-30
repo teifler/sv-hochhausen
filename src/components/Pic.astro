@@ -20,6 +20,8 @@ interface Props {
   photo?: boolean
   /** Mindestgröße des Fotos relativ zu width (Standard 0.6; kleiner = auch kleine Archivfotos) */
   minScale?: number
+  /** Höhe ÷ Breite des Rahmens: höhere Fotos (Hochformat) werden beim Build passend zugeschnitten */
+  maxAspect?: number
 }
 const {
   theme,
@@ -35,9 +37,10 @@ const {
   clean = false,
   photo: usePhoto = true,
   minScale = 0.6,
+  maxAspect,
 } = Astro.props
 const photo = usePhoto
-  ? await optimizedPhoto(theme, seed, { width, widths, clean, minScale, avoid: usedOnPage(Astro.request) })
+  ? await optimizedPhoto(theme, seed, { width, widths, clean, minScale, maxAspect, avoid: usedOnPage(Astro.request) })
   : null
 const ph = !photo || photo.hotlink ? placeholder(theme, { w, h, seed }) : null
 const src = photo ? photo.src : ph
@@ -47,16 +50,35 @@ const onerror = photo?.hotlink
   : undefined
 ---
 
-<img
-  class:list={['svh-img', cls]}
-  src={src}
-  srcset={photo?.srcset || undefined}
-  sizes={photo?.srcset ? sizes : undefined}
-  width={photo ? photo.width : w}
-  height={photo ? photo.height : h}
-  alt={alt}
-  loading={eager ? 'eager' : 'lazy'}
-  decoding={eager ? 'sync' : 'async'}
-  fetchpriority={eager ? 'high' : undefined}
-  onerror={onerror}
-/>
+{photo?.avifSrcset ? (
+  /* AVIF zuerst (≈ 40 % kleiner), WebP-<img> als Rückfall. display: contents → Layout wie ein nacktes <img> */
+  <picture class="svh-pic">
+    <source type="image/avif" srcset={photo.avifSrcset} sizes={sizes} />
+    <img
+      class:list={['svh-img', cls]}
+      src={src}
+      srcset={photo.srcset || undefined}
+      sizes={photo.srcset ? sizes : undefined}
+      width={photo.width}
+      height={photo.height}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  </picture>
+) : (
+  <img
+    class:list={['svh-img', cls]}
+    src={src}
+    srcset={photo?.srcset || undefined}
+    sizes={photo?.srcset ? sizes : undefined}
+    width={photo ? photo.width : w}
+    height={photo ? photo.height : h}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding={eager ? 'sync' : 'async'}
+    fetchpriority={eager ? 'high' : undefined}
+    onerror={onerror}
+  />
+)}

@@ -94,7 +94,7 @@
 /* --- fussball.de ---------------------------------------- */
 .svh-fbde {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.2rem 1.6rem;
   padding: clamp(1.2rem, 3vw, 1.8rem);
@@ -124,6 +124,7 @@
   text-transform: uppercase;
   font-size: clamp(1.3rem, 2.4vw, 1.7rem);
   line-height: 1.05;
+  overflow-wrap: break-word; /* Umbruch sonst nach „/“ (SlashBreak.astro) */
 }
 .svh-fbde__meta {
   display: flex;
@@ -135,25 +136,46 @@
 }
 .svh-fbde__meta span {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.35rem;
 }
 .svh-fbde__meta svg {
+  flex: none; /* nicht zusammendrücken, wenn der Text daneben umbricht */
   width: 1rem;
   height: 1rem;
+  margin-top: 0.2em;
   color: var(--svh-red);
 }
 @media (max-width: 720px) {
   .svh-fbde {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .svh-fbde__cta {
     grid-column: 1 / -1;
   }
 }
+/* Handy: kleineres Symbol, damit „Tauberbischofsheim“ in eine Zeile passt */
+@media (max-width: 480px) {
+  .svh-fbde {
+    column-gap: 0.9rem;
+  }
+  .svh-fbde__badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    align-self: start;
+  }
+  .svh-fbde__badge svg {
+    width: 24px;
+    height: 24px;
+  }
+  .svh-fbde__team {
+    font-size: 1.2rem;
+  }
+}
 .svh-fbde__widgets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 1.2rem;
   margin-top: 1.4rem;
 }
@@ -217,7 +239,7 @@
   height: 26px;
   color: #ff8a9a;
 }
-.svh-bank__head h3 {
+.svh-bank__head h2 {
   font-size: 1.3rem;
   text-transform: uppercase;
   color: #fff;
@@ -436,7 +458,7 @@ html:not(.js) [data-filter-group] {
 /* --- Wochenplan ------------------------------------------ */
 .svh-week {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 1rem;
 }
 .svh-week__day {
@@ -840,8 +862,13 @@ html:not(.js) [data-filter-group] {
   gap: clamp(1.6rem, 4vw, 3rem);
   align-items: start;
 }
+/* Variante mit der Seitenspalte links (Spenden: Bankverbindung vor dem Formular) */
+.svh-layout-aside--start {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
 @media (max-width: 900px) {
-  .svh-layout-aside {
+  .svh-layout-aside,
+  .svh-layout-aside--start {
     grid-template-columns: 1fr;
   }
 }
@@ -1071,4 +1098,10 @@ html:not(.js) [data-filter-group] {
 }
 .js .svh-captcha:not(.is-fallback) .svh-captcha__fallback {
   display: none;
+}
+/* Platzhalter, bis forms.js das Widget nachgeladen hat (gleiche Höhe → nichts springt) */
+.svh-captcha altcha-widget:not(:defined) {
+  min-height: 74px;
+  border: 1.5px solid var(--svh-line);
+  border-radius: var(--svh-radius-sm);
 }

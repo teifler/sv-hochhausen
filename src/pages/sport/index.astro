@@ -22,6 +22,7 @@ import { sports } from '../../data/sports.js'
 
   <section class="svh-section">
     <div class="svh-container">
+      <h2 class="svh-visually-hidden">Alle Abteilungen</h2>
       <div class="svh-grid svh-grid--3">
         {sports.map((s, i) => (
           <div class="svh-reveal" data-delay={String(i % 3)}>

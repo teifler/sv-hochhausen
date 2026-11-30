@@ -37,7 +37,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) =>
-        !/\/(kontakt|spenden)\/danke|\/suche/.test(page) &&
+        // Seiten mit noindex (Danke/Fehler nach dem Formular, Suche) gehören nicht in die Sitemap
+        !/\/(kontakt|spenden)\/(danke|fehler)|\/suche/.test(page) &&
         !Object.keys(legacyRedirects).some(
           (p) => decodeURIComponent(new URL(page).pathname).replace(/\/$/, '') === `/${p}`,
         ),

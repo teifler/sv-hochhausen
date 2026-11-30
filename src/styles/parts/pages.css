@@ -69,6 +69,15 @@
   color: #fff;
   line-height: 0.98;
 }
+/* Große Titel auf dem Handy: lange Wörter („Datenschutzerklärung“) silbengerecht
+   trennen (Deutsch über lang="de"), nur Wörter ab 12 Zeichen */
+@media (max-width: 560px) {
+  .svh-hero__title,
+  .svh-pagehero__title {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+}
 .svh-pagehero__lead {
   color: rgba(255, 255, 255, 0.86);
   max-width: 62ch;
@@ -386,7 +395,7 @@ a.svh-contact-item:hover {
 /* --- Abteilungs-Detail Kopf ----------------------------- */
 .svh-sportlead {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 1rem;
   margin-top: 1.5rem;
 }

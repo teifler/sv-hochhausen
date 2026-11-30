@@ -1,18 +1,15 @@
 /* Rundgang über alle Seiten der Sitemap: lädt, hat Titel + Überschrift, keine JS-Fehler,
    kein seitliches Scrollen und – Datenschutz – keine einzige Anfrage an fremde Server. */
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { allPages, noindexPages, sitemapPages } from './pages.js'
 
-const dir = process.env.SVH_STATIC_DIR || 'dist'
-const pages = [...readFileSync(path.join(dir, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-  (m) => new URL(m[1]).pathname,
-)
+const pages = allPages
 
-test('Sitemap enthält die wichtigsten Seiten', () => {
+test('Sitemap enthält die wichtigsten Seiten, aber keine mit noindex', () => {
   for (const p of ['/', '/verein/', '/sport/', '/fussball/', '/termine/', '/kalender/', '/spenden/', '/kontakt/']) {
-    expect(pages).toContain(p)
+    expect(sitemapPages).toContain(p)
   }
+  for (const p of noindexPages) expect(sitemapPages).not.toContain(p)
 })
 
 for (const pathname of pages) {
@@ -36,6 +33,10 @@ for (const pathname of pages) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow, 'horizontale Scrollbar').toBeLessThanOrEqual(0)
+    /* <html>/<body> haben overflow-x: clip – zu breiter Inhalt erzeugt dann keine Scrollbar, sondern wird
+       rechts abgeschnitten. body.scrollWidth misst die echte Inhaltsbreite. */
+    const clipped = await page.evaluate(() => document.body.scrollWidth - document.documentElement.clientWidth)
+    expect(clipped, 'Inhalt breiter als der Bildschirm (rechts abgeschnitten)').toBeLessThanOrEqual(0)
 
     /* SEO & Teilen: Sprache, Beschreibung, Canonical auf die Hauptadresse, Vorschaubild, gültiges JSON-LD */
     await expect(page.locator('html')).toHaveAttribute('lang', 'de')

@@ -363,12 +363,13 @@
 }
 .svh-match__teams {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
   padding: 1.6rem 1.35rem;
 }
 .svh-match__team {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -386,6 +387,10 @@
   font-size: 1.15rem;
   line-height: 1.05;
   color: var(--svh-ink);
+  /* lange Vereinsnamen (Spielgemeinschaften): Umbruch nach „/“ (SlashBreak.astro); anywhere nur als Netz
+     für zu lange Wörter – verkleinert anders als break-word auch die Mindestbreite im zentrierten Flex-Element */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .svh-match__vs {
   font-family: var(--svh-display);
