@@ -46,8 +46,15 @@ const live = socials.filter((s) => s.url)
           {item.children && (
             <div class="svh-mnav__sub" id={`svh-mnav-sub-${i}`} inert>
               {item.children.map((c) => (
-                <a class:list={['svh-mnav__sublink', active(c.to) && 'is-active']} href={c.to}>
+                <a
+                  class:list={['svh-mnav__sublink', active(c.to) && 'is-active']}
+                  href={c.to}
+                  target={c.external ? '_blank' : undefined}
+                  rel={c.external ? 'noopener noreferrer' : undefined}
+                >
                   {c.label}
+                  {c.external && <Icon name="external" class="svh-ext" />}
+                  {c.external && <span class="svh-visually-hidden"> (öffnet in neuem Fenster)</span>}
                 </a>
               ))}
             </div>

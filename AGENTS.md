@@ -116,8 +116,9 @@ public/         Favicons, og.jpg, wappen.png (JSON-LD), api/*.php (Formulare)
 
 ### 6.1 Inhalte (`src/data/*.js`)
 
-Reine Objekte/Arrays, CMS-tauglich: `site.js` (Stammdaten, Kontakt, Socials, Navigation, Footer), `news.js`,
-`events.js` (Termine; Spiele werden aus `fussballde.js → fixtures` erzeugt), `sports.js` (Abteilungen inkl. `schedule` →
+Reine Objekte/Arrays, CMS-tauglich: `site.js` (Stammdaten, Kontakt, Socials, Teamshop, Navigation, Footer; Links mit
+`external: true` öffnen in neuem Fenster), `news.js`, `events.js` (Termine; Spiele werden aus `fussballde.js → fixtures`
+erzeugt), `sports.js` (Abteilungen inkl. `schedule` →
 Wochenplan `weeklyPlan`, `trainingSlots`), `people.js` (3 Vorsitzende, Ämter, Abteilungsleitungen), `history.js`,
 `venues.js`, `gallery.js`, `documents.js` (PDFs, derzeit auf alter Website verlinkt), `partners.js` (`sponsors` +
 `partners`), `redirects.js`, `donate.js` (Vereinskonto aus dem Aufnahmeantrag, IBAN-Prüfziffer per Test geprüft),
@@ -331,8 +332,8 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
 
 **Vom Verein zu liefern:** Bestätigung Bankverbindung/Kontoinhaber durch den Kassenwart, fussball.de-Widget-Code,
 Instagram-Feed-URL/Token, Wappen als Vektordatei (optional), mehr/aktuelle Fotos, aktuelle News/Termine (alte Seiten
-„Aktuelles“/„Termine“ waren nicht auslesbar), Sponsorenliste der alten Seite (WebFetch auf /sponsoren/ scheitert) +
-Sponsor-Logos, Bestätigung Konradsaal Pfarrgasse 1, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der
+„Aktuelles“/„Termine“ waren nicht auslesbar), Sponsor-Logos (4 Sponsoren eingetragen, Stand 30.11.2026), Straße von
+Automobile Siehr, Bestätigung Konradsaal Pfarrgasse 1, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der
 abgebildeten Personen für die übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die
 Datenschutzerklärung nennt Hetzner als Auftragsverarbeiter).
 

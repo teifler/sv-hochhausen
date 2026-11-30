@@ -8,6 +8,7 @@ import { venues } from '../data/venues.js'
 import { chairs, officers, departmentHeads } from '../data/people.js'
 import { documents } from '../data/documents.js'
 import { partners, sponsors } from '../data/partners.js'
+import { teamshop } from '../data/site.js'
 import { fmtLong } from './format.js'
 
 export function normalize(s = '') {
@@ -163,6 +164,13 @@ export function buildSearchIndex() {
   for (const p of partners) {
     items.push({ type: 'Partner', title: p.name, url: '/sponsoren/', text: p.category, meta: p.category })
   }
+  items.push({
+    type: 'Shop',
+    title: teamshop.label,
+    url: teamshop.url,
+    text: 'Teamshop Fanshop Fanartikel Vereinskleidung Shirts Hoodies Jacken Caps Kinder bestellen',
+    meta: 'Externe Seite',
+  })
   for (const s of STATIC_PAGES) items.push({ type: 'Seite', ...s, meta: '' })
 
   /* Personen nur einmal pro Name+Ziel */
