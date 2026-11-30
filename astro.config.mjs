@@ -4,13 +4,15 @@ import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 import { legacyRedirects } from './src/data/redirects.js'
 import { hosting } from './src/data/hosting.js'
+import { ALTCHA_KEY_FILE, altchaKeyFile } from './src/lib/altcha.js'
 import { ASSETS_HTACCESS, buildHtaccess } from './src/lib/htaccess.js'
 
 // Öffentliche Adresse der Website (Canonical-Links, Open Graph, Sitemap).
 // Hauptadresse mit www (wie die bisherige Vereinsseite); die Adresse ohne www leitet per .htaccess dorthin.
 const SITE = process.env.SITE_URL || 'https://www.sportverein-hochhausen.de'
 
-/* .htaccess für den Apache-Webspace: echte 301-Weiterleitungen, 404-Seite, Caching, Sicherheits-Header */
+/* .htaccess für den Apache-Webspace (301-Weiterleitungen, 404-Seite, Caching, Sicherheits-Header)
+   und der Schlüssel für den Spamschutz der Formulare */
 function htaccess() {
   return {
     name: 'svh-htaccess',
@@ -22,6 +24,8 @@ function htaccess() {
         )
         await mkdir(new URL('_astro/', dir), { recursive: true })
         await writeFile(new URL('_astro/.htaccess', dir), ASSETS_HTACCESS)
+        // Geheimer Schlüssel für den Spamschutz ALTCHA – bei jedem Build neu, nie im Repository
+        await writeFile(new URL(ALTCHA_KEY_FILE, dir), altchaKeyFile(), { mode: 0o600 })
       },
     },
   }

@@ -40,6 +40,10 @@ $consent = svh_post('consent') !== '';
 if ($name === '' || !svh_is_email($email) || !$consent || ($receipt && ($street === '' || $city === ''))) {
     svh_respond(422, ['ok' => false, 'error' => 'invalid'], '/kontakt/fehler/');
 }
+/* Erst nach der Prüfung der Felder: eine ALTCHA-Aufgabe gilt nur einmal */
+if (!svh_captcha_ok()) {
+    svh_respond(403, ['ok' => false, 'error' => 'captcha'], '/kontakt/fehler/');
+}
 
 $config = svh_config();
 $to = (string) ($config['donationTo'] ?? ($config['mailTo'] ?? ''));

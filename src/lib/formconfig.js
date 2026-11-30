@@ -1,6 +1,6 @@
 /* Konfiguration für die PHP-Formulare (wird als /api/config.json gebaut) */
 import { donate } from '../data/donate.js'
-import { contactTopics, formMail } from '../data/forms.js'
+import { contactTopics, formMail, spamCheck } from '../data/forms.js'
 
 export function formConfig() {
   const b = donate.bank
@@ -10,6 +10,7 @@ export function formConfig() {
     mailFrom: formMail.from,
     fromName: formMail.fromName,
     topics: Object.fromEntries(contactTopics),
+    spamWord: spamCheck.word,
     bank: b.iban
       ? {
           holder: b.holder || 'Sportverein 1946 Hochhausen/Tauber e.V.',

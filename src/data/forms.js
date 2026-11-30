@@ -31,8 +31,16 @@ export const contactTopics = [
   ['website', 'Website'],
 ]
 
-/* Formular-Adressen (PHP-Endpunkte) */
+/* Formular-Adressen (PHP-Endpunkte); challenge = Aufgaben für den Spamschutz ALTCHA */
 export const formActions = {
   contact: '/api/contact.php',
   donation: '/api/spende.php',
+  challenge: '/api/altcha.php',
+}
+
+/* Spamschutz für Besucher ohne JavaScript: dieses Wort muss man ins Formular tippen.
+   Steht sichtbar im Formular – also kein Geheimnis, aber Spam-Programme füllen es nicht aus.
+   Mit JavaScript übernimmt das ALTCHA-Widget (Haken „Ich bin kein Roboter“). */
+export const spamCheck = {
+  word: 'Hochhausen',
 }

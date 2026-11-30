@@ -127,6 +127,12 @@ keine Zugangsdaten oder Passwörter eingetragen werden.** Empfänger und Absende
 (Standard: die Vereinsadresse aus `src/data/site.js`); der Absender muss ein Postfach der Vereinsdomain sein. Dort
 stehen auch die Anliegen, die man im Kontaktformular auswählen kann.
 
+**Spamschutz:** Unter beiden Formularen steht der Haken „Ich bin kein Roboter“ (ALTCHA). Den muss niemand selbst
+setzen: Sobald man ins Formular klickt, löst der Browser im Hintergrund eine kleine Rechenaufgabe, nach ein paar
+Sekunden ist der Haken grün. Es gibt keine Bilderrätsel und keine Cookies, und es läuft komplett auf unserem Webspace
+(kein Google). Wer ohne JavaScript surft, tippt stattdessen ein Wort ab. Das Wort steht in `src/data/forms.js` unter
+`spamCheck` (derzeit „Hochhausen“). Kommt trotzdem Spam an, das Wort dort ändern.
+
 ## 8. Täglicher Neubau (Termine & Instagram aktuell halten)
 
 Läuft automatisch: Der GitHub-Workflow **Deploy** baut die Website jede Nacht neu und lädt sie hoch – „Kommende

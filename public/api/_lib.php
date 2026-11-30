@@ -4,13 +4,16 @@
    ---------------------------------------------------------
    Antworten: JSON {ok, error|message} für fetch() mit
    „Accept: application/json“, sonst 303-Weiterleitung (ohne JS).
-   Fehlercodes: invalid 422, spam 429, send_failed 502.
-   Spamschutz: Honeypot „website“ (still „ok“), Zeitsperre „ts“ < 3 s.
+   Fehlercodes: invalid 422, captcha 403, spam 429, send_failed 502.
+   Spamschutz: Honeypot „website“ (still „ok“), Zeitsperre „ts“ < 3 s,
+   ALTCHA (_altcha.php) bzw. ohne JavaScript das Wort im Feld „spamcheck“.
    Versand: mail() des Webspace – keine Zugangsdaten im Code.
    Direktaufruf ist per .htaccess gesperrt.
    ========================================================= */
 
 declare(strict_types=1);
+
+require_once __DIR__ . '/_altcha.php';
 
 const SVH_EMAIL_RE = '/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u';
 
@@ -94,6 +97,21 @@ function svh_spam_check(): ?string
         return 'too_fast';
     }
     return null;
+}
+
+/* ALTCHA (mit JavaScript) oder das Wort aus dem Spamschutz-Feld (ohne JavaScript) */
+function svh_captcha_ok(): bool
+{
+    $altcha = svh_post('altcha');
+    if ($altcha !== '') {
+        return svh_altcha_verify($altcha) === 'ok';
+    }
+    $lower = static function (string $s): string {
+        return function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+    };
+    $expected = (string) (svh_config()['spamWord'] ?? '');
+    $answer = svh_line(svh_post('spamcheck'), 60);
+    return $expected !== '' && $lower($answer) === $lower($expected);
 }
 
 /* RFC-2047-Kodierung für Betreff und Namen */

@@ -1,6 +1,7 @@
 ---
 /* Kontaktformular – Versand über /api/contact.php (PHP auf dem Webspace) */
 import Icon from './Icon.astro'
+import SpamCheck from './SpamCheck.astro'
 import { sports } from '../data/sports.js'
 import { contactTopics as topics, formActions } from '../data/forms.js'
 ---
@@ -60,6 +61,7 @@ import { contactTopics as topics, formActions } from '../data/forms.js'
       <a href="/datenschutz/">Datenschutzerklärung</a>. <span class="req">*</span>
     </span>
   </label>
+  <SpamCheck id="cf-spamcheck" />
   <div class="svh-hp" aria-hidden="true">
     <label>
       Website <input type="text" name="website" tabindex="-1" autocomplete="off" />

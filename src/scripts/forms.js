@@ -1,7 +1,21 @@
 /* =========================================================
    Formulare: Versand per fetch (ohne Neuladen), Fallback =
-   normales Absenden. Spamschutz: Honeypot + Zeitstempel.
+   normales Absenden. Spamschutz: Honeypot + Zeitstempel +
+   ALTCHA (components/SpamCheck.astro, public/api/_altcha.php).
    ========================================================= */
+import 'altcha'
+import 'altcha/i18n/de'
+
+/* Deutsche Texte des Widgets in Du-Form (wie die übrige Website) */
+const altcha = globalThis.$altcha
+altcha.i18n.set('de', {
+  ...altcha.i18n.get('de'),
+  error: 'Prüfung fehlgeschlagen. Bitte versuch es noch einmal.',
+  expired: 'Prüfung abgelaufen. Bitte setz den Haken noch einmal.',
+})
+/* Entwicklung (astro dev) und Vorschau laufen ohne PHP: Widget nur simulieren */
+if (import.meta.env.DEV || window.SVH_PREVIEW) altcha.defaults.set({ test: true })
+
 const OK_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14.01l-3-3"/></svg>'
 const ERR_ICON =
@@ -12,6 +26,10 @@ const MESSAGES = {
     'Der E-Mail-Versand ist auf dieser Website noch nicht eingerichtet. Bitte schreib uns direkt an <a href="mailto:info@sportverein-hochhausen.de">info@sportverein-hochhausen.de</a>.',
   invalid: 'Bitte prüfe deine Angaben – ein Pflichtfeld fehlt oder ist ungültig.',
   spam: 'Das ging etwas zu schnell. Bitte warte einen Moment und sende das Formular erneut.',
+  captcha:
+    'Die Sicherheitsprüfung hat nicht geklappt. Bitte setz den Haken bei „Ich bin kein Roboter“ noch einmal und sende das Formular erneut.',
+  captcha_word:
+    'Die Sicherheitsprüfung hat nicht geklappt. Bitte tippe das Wort beim Spamschutz genau so ein und sende das Formular erneut.',
   send_failed:
     'Die Nachricht konnte gerade nicht gesendet werden. Bitte versuche es später erneut oder schreib an <a href="mailto:info@sportverein-hochhausen.de">info@sportverein-hochhausen.de</a>.',
   network:
@@ -30,10 +48,38 @@ function stamp(form) {
   if (ts) ts.value = String(Date.now())
 }
 
+/* Spamschutz: ALTCHA-Widget nutzen, wenn der Browser es kann – sonst (oder bei einem Fehler im Widget)
+   das Wort eintippen lassen wie ohne JavaScript. Gibt das Widget zurück oder null. */
+function setupCaptcha(form) {
+  const box = form.querySelector('[data-captcha]')
+  if (!box) return null
+  const widget = box.querySelector('altcha-widget')
+  const word = box.querySelector('[data-captcha-fallback]')
+  const useWord = () => {
+    widget?.remove()
+    box.classList.add('is-fallback')
+    if (word) word.disabled = false
+  }
+  const supported = window.isSecureContext && window.crypto?.subtle && window.Worker && window.customElements
+  if (!widget || !supported) {
+    useWord()
+    return null
+  }
+  /* Mit Widget wird das Wort nicht gebraucht (und nicht mitgeschickt) */
+  if (word) word.disabled = true
+  widget.addEventListener('statechange', (e) => {
+    if (e.detail?.state === 'error') useWord()
+  })
+  /* Abgelaufen (nach 30 Minuten): zurücksetzen – beim nächsten Klick ins Formular startet die Prüfung neu */
+  widget.addEventListener('expired', () => widget.reset?.())
+  return widget
+}
+
 for (const form of document.querySelectorAll('form[data-ajax-form]')) {
   if (form.dataset.bound) continue
   form.dataset.bound = '1'
   stamp(form)
+  const captcha = setupCaptcha(form)
 
   /* Anliegen aus der URL vorwählen (?anliegen=sponsoring) */
   const topic = new URLSearchParams(location.search).get('anliegen')
@@ -89,10 +135,15 @@ for (const form of document.querySelectorAll('form[data-ajax-form]')) {
         if (receiptFields) receiptFields.hidden = true
         stamp(form)
       } else {
-        setStatus(form, false, MESSAGES[data.error] || MESSAGES.send_failed)
+        const error = data.error === 'captcha' && !captcha?.isConnected ? 'captcha_word' : data.error
+        setStatus(form, false, MESSAGES[error] || MESSAGES.send_failed)
+        /* Eine ALTCHA-Lösung gilt nur einmal – neue Aufgabe lösen. Bei ungültigen Angaben wurde sie nicht
+           geprüft und bleibt gültig. */
+        if (data.error !== 'invalid' && captcha?.isConnected) captcha.verify?.()
       }
     } catch {
       setStatus(form, false, MESSAGES.network)
+      captcha?.reset?.()
     } finally {
       btn?.removeAttribute('disabled')
     }

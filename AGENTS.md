@@ -57,8 +57,8 @@ Nordic Walking, Wandern) gleichwertig darstellen.
 - **Astro 7.4** (Rust-Compiler), Ausgabe rein statisch nach `dist/` (kein Adapter). Beim Build entsteht zusätzlich die
   `.htaccess` (Integration in `astro.config.mjs`, Inhalt aus `src/lib/htaccess.js`).
 - **Webspace:** Apache + PHP (≥ 7.4). Kontakt- und Spendenformular sind PHP-Dateien in `public/api/` (Abschnitt 6.5).
-- `@astrojs/sitemap`, `qrcode` (GiroCode), Fontsource (Inter Variable, Barlow Condensed 500/600/700) –
-  Schriften lokal.
+- `@astrojs/sitemap`, `qrcode` (GiroCode), `altcha` (Spamschutz-Widget, Version fest gepinnt), Fontsource (Inter
+  Variable, Barlow Condensed 500/600/700) – Schriften lokal.
 - Kein UI-Framework. Interaktivität = Vanilla-JS-Module in `src/scripts/`, eingebunden über `<script>` in Komponenten
   (Astro bündelt & dedupliziert). Progressive Enhancement: `html.js`-Klasse wird inline im `<head>` gesetzt.
 - Frontmatter der `.astro`-Dateien nutzt etwas TypeScript (`interface Props`), der Rest ist JavaScript (ESM).
@@ -188,15 +188,29 @@ Parallax `[data-parallax]`.
 - Formulare: `components/ContactForm.astro`, `DonationForm.astro`, `scripts/forms.js` (fetch mit
   `Accept: application/json`). Endpunkte: `public/api/contact.php`, `public/api/spende.php`, Helfer `public/api/_lib.php`
   (PHP ≥ 7.4, ohne Abhängigkeiten). Ziel-URLs in `data/forms.js → formActions`.
-- Einstellungen: `data/forms.js` (Empfänger, Absender, Anliegen) → `lib/formconfig.js` → `/api/config.json` (beim Build).
-  `config.json` und `_lib.php` sind per `.htaccess` gesperrt. Nur öffentliche Vereinsadressen, keine Zugangsdaten.
+- Einstellungen: `data/forms.js` (Empfänger, Absender, Anliegen, Spamschutz-Wort) → `lib/formconfig.js` →
+  `/api/config.json` (beim Build). `config.json` und alle `_*.php` sind per `.htaccess` gesperrt. Nur öffentliche
+  Vereinsadressen, keine Zugangsdaten.
 - Versand: `mail()` des Webspace (Klartext, UTF-8, `Reply-To` = Absender des Formulars, `-f` = Vereinsadresse) –
   kein Postfach-Passwort nötig.
-- Antworten: JSON `{ok, error}` (Codes `invalid` 422, `spam` 429, `send_failed` 502) bzw. ohne JS 303-Redirect auf
-  `/kontakt/danke/`, `/spenden/danke/`, `/kontakt/fehler/`. GET auf einen Endpunkt → 303 zurück zum Formular.
+- Antworten: JSON `{ok, error}` (Codes `invalid` 422, `captcha` 403, `spam` 429, `send_failed` 502) bzw. ohne JS
+  303-Redirect auf `/kontakt/danke/`, `/spenden/danke/`, `/kontakt/fehler/`. GET auf einen Endpunkt → 303 zurück zum
+  Formular.
 - Spam: Honeypot `website` (gibt still „ok“ zurück), Zeitsperre `ts` < 3 s. `ts` setzt erst `forms.js` – fehlt es
   (kein JS), wird bewusst **nicht** geblockt. Header-Injection: einzeilige Felder via `svh_line()`, Namen im `Reply-To`
   gequotet bzw. RFC-2047-kodiert. Abgedeckt durch `tests/e2e/formulare.spec.js` (läuft mit PHP in der CI).
+
+- Spamschutz **ALTCHA** (Proof-of-Work, selbst gehostet, keine Cookies, keine fremden Server): `components/SpamCheck.astro`
+  (`<altcha-widget auto="onfocus">` + Ersatzfeld `spamcheck`), `scripts/forms.js` (Widget, Du-Texte, Umschalten),
+  `public/api/altcha.php` (GET → signierte Aufgabe), `public/api/_altcha.php` (Erzeugen/Prüfen, PHP ≥ 7.4 – gleiches
+  Verfahren wie die offizielle Bibliothek `altcha-org/altcha` v2, die PHP 8.1 + Composer bräuchte). PBKDF2/SHA-256,
+  „Deterministic Mode“, 5000 Runden × 1000–2000 Versuche (≈ 1–2 s am Desktop; die Doku-Empfehlung 5000–10000 dauerte
+  im Test 6–12 s), gültig 30 min, jede Lösung nur einmal (Prüfsumme der Signatur im Temp-Verzeichnis des Webspace).
+  HMAC-Schlüssel `dist/api/_altcha-key.php` entsteht **bei jedem Build neu** (`lib/altcha.js`, `astro.config.mjs`) –
+  kein Secret nötig, nie im Repo. Geprüft wird erst nach den Pflichtfeldern (sonst wäre die Lösung bei 422 verbraucht).
+  Ohne JavaScript, ohne sichere Verbindung oder bei einem Fehler im Widget: Wort aus `data/forms.js → spamCheck`
+  eintippen (Groß-/Kleinschreibung egal). `astro dev` und Vorschau-Build simulieren das Widget (`test: true`).
+  Widget-Updates (Dependabot) nur mit grüner CI übernehmen – v3 war ein kompletter Umbau gegenüber v2.
 
 ### 6.6 Suche, Kalender, Filter, Sponsoren, Weiterleitungen
 
@@ -247,7 +261,8 @@ Parallax `[data-parallax]`.
 | Dependabot                           | `.github/dependabot.yml`                      | npm wöchentlich (Astro-Pakete gruppiert), Actions monatlich                                                                                            |
 
 **Tests** (`tests/`): `format` (Datum/Zeitzone), `searchcore` (Normalisierung, Ranking, Escaping), `ics` (Kalender-
-export), `data` (IBAN, Links/Weiterleitungen, Slugs, Spielplan), `webspace` (`config.json` für die Formulare, `.htaccess`).
+export), `data` (IBAN, Links/Weiterleitungen, Slugs, Spielplan), `webspace` (`config.json` für die Formulare, `.htaccess`,
+ALTCHA-Schlüsseldatei).
 Neue reine Logik gehört in `src/lib/` bzw. `src/scripts/` als DOM-freies Modul mit Test – DOM-Code (z. B. `modal.js`)
 importiert sie nur.
 
@@ -259,8 +274,10 @@ Seite existiert, keine absoluten Links auf die Vereinsdomain. `komponenten` – 
 Fokus), Filter-Chips, Kalender-Monatsansicht, IBAN kopieren, Tastatur-Suche, Suchseite `?q=`, Skip-Link,
 Mobile-Untermenü, „Nach oben“. `interaktion` – Mobile-Menü (Fokus, Escape),
 Suche (ß/ss), Termin-Modal + `.ics`-Download, Facebook erst nach Klick, Weiterleitungen alter Adressen. `formulare`
-(nur mit PHP, in der CI erzwungen per `SVH_E2E_PHP=1`) – Kontakt/Spende mit und ohne JavaScript, Mail-Inhalt,
-Header-Injection, Honeypot, Zeitsperre, Validierung, gesperrte Interna. Neue Seiten deckt die Sitemap automatisch ab.
+(nur mit PHP, in der CI erzwungen per `SVH_E2E_PHP=1`) – Kontakt/Spende mit und ohne JavaScript (echtes ALTCHA-Widget
+bzw. Spamschutz-Wort), Mail-Inhalt, Header-Injection, Honeypot, Zeitsperre, ALTCHA (Aufgabe, mit `altcha/lib` signierte
+Lösung, Wiederholung, abgelaufen, fremder Schlüssel, verändert), Validierung, gesperrte Interna. Neue Seiten deckt die
+Sitemap automatisch ab.
 
 **Ausgabe vergleichen:** Bei Umbauten an Templates/Formatierung den Build vorher/nachher vergleichen
 (`dist/` kopieren, neu bauen, `diff -r`). Der statische Build ist deterministisch.
@@ -326,4 +343,6 @@ Datenschutzerklärung nennt Hetzner als Auftragsverarbeiter).
 - `package.json → overrides.minimatch` (^11, Sicherheitsfix) entfernen, sobald ESLint/typescript-eslint selbst minimatch
   11 nutzen.
 - `npm run check` (astro check) meldet 28 Typfehler im Bestand (implizite `any`, Index-Zugriffe) – daher nicht in der CI.
-- Spamschutz der Formulare ist bewusst einfach (Honeypot + Zeitsperre); bei Bedarf Rate-Limit in PHP ergänzen.
+- Spamschutz der Formulare: Honeypot + Zeitsperre + ALTCHA (6.5). Noch kein Rate-Limit je IP-Adresse (empfiehlt die
+  ALTCHA-Doku) – bei Bedarf in PHP ergänzen (Datenschutzerklärung anpassen). Wiederholungsschutz nutzt das
+  Temp-Verzeichnis des Webspace; ist es nicht beschreibbar, steht ein Hinweis im PHP-Fehlerlog.
