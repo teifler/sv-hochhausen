@@ -1,8 +1,9 @@
 /* Webspace-Ausgabe: Formular-Konfiguration (/api/config.json) und .htaccess */
 import { describe, expect, it } from 'vitest'
-import { contactTopics, formActions } from '../src/data/forms.js'
+import { contactTopics, formActions, spamCheck } from '../src/data/forms.js'
 import { hosting } from '../src/data/hosting.js'
 import { legacyRedirects } from '../src/data/redirects.js'
+import { ALTCHA_KEY_FILE, altchaKeyFile } from '../src/lib/altcha.js'
 import { formConfig } from '../src/lib/formconfig.js'
 import { ASSETS_HTACCESS, buildHtaccess } from '../src/lib/htaccess.js'
 
@@ -26,7 +27,42 @@ describe('formConfig (/api/config.json für die PHP-Formulare)', () => {
   })
 
   it('Formulare zeigen auf die PHP-Endpunkte', () => {
-    expect(formActions).toEqual({ contact: '/api/contact.php', donation: '/api/spende.php' })
+    expect(formActions).toEqual({
+      contact: '/api/contact.php',
+      donation: '/api/spende.php',
+      challenge: '/api/altcha.php',
+    })
+  })
+
+  it('enthält das Wort für den Spamschutz ohne JavaScript', () => {
+    expect(config.spamWord).toBe(spamCheck.word)
+    expect(spamCheck.word).toMatch(/^\S{4,30}$/)
+  })
+})
+
+describe('ALTCHA-Schlüssel (dist/api/_altcha-key.php)', () => {
+  it('ist bei jedem Build ein anderer, zufälliger 256-Bit-Schlüssel', () => {
+    const key = (file) => file.match(/return '([0-9a-f]+)';/)?.[1]
+    const a = key(altchaKeyFile())
+    const b = key(altchaKeyFile())
+    expect(a).toMatch(/^[0-9a-f]{64}$/)
+    expect(b).toMatch(/^[0-9a-f]{64}$/)
+    expect(a).not.toBe(b)
+  })
+
+  it('ist eine PHP-Datei, die nichts ausgibt, und per .htaccess gesperrt', () => {
+    const file = altchaKeyFile('ab'.repeat(32))
+    expect(file.startsWith('<?php\n')).toBe(true)
+    expect(file).toContain(`return '${'ab'.repeat(32)}';`)
+    expect(file).not.toMatch(/echo|print|\?>/)
+    expect(ALTCHA_KEY_FILE).toMatch(/^api\/_[^/]+\.php$/)
+    const pattern = buildHtaccess().match(/<FilesMatch "([^"]+)">/)[1]
+    expect(new RegExp(pattern).test(ALTCHA_KEY_FILE.split('/').pop())).toBe(true)
+  })
+
+  it('lehnt ungültige Schlüssel ab', () => {
+    expect(() => altchaKeyFile("x'; echo 1; //")).toThrow()
+    expect(() => altchaKeyFile('ab')).toThrow()
   })
 })
 
@@ -41,7 +77,11 @@ describe('buildHtaccess', () => {
   })
 
   it('sperrt Formular-Interna und nutzt die eigene 404-Seite', () => {
-    expect(ht).toContain('<FilesMatch "^(_lib\\.php|config\\.json)$">')
+    expect(ht).toContain('<FilesMatch "^(_.*\\.php|config\\.json)$">')
+    const internal = new RegExp(ht.match(/<FilesMatch "([^"]+)">/)[1])
+    for (const f of ['_lib.php', '_altcha.php', '_altcha-key.php', 'config.json'])
+      expect(internal.test(f), f).toBe(true)
+    for (const f of ['contact.php', 'spende.php', 'altcha.php']) expect(internal.test(f), f).toBe(false)
     expect(ht).toContain('Require all denied')
     expect(ht).toContain('ErrorDocument 404 /404.html')
     expect(ht).toContain('Options -Indexes')

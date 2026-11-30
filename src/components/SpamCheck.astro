@@ -1,0 +1,46 @@
+---
+/* Spamschutz im Formular
+   – mit JavaScript: ALTCHA-Widget (https://altcha.org). Sobald man ein Feld anklickt, holt der Browser eine
+     Rechenaufgabe von /api/altcha.php und löst sie im Hintergrund; keine Cookies, keine fremden Server.
+   – ohne JavaScript oder wenn das Widget nicht läuft: das Wort aus data/forms.js → spamCheck eintippen.
+   Prüfung: public/api/_lib.php → svh_captcha_ok(). Umschalten: scripts/forms.js. */
+import { formActions, spamCheck } from '../data/forms.js'
+
+interface Props {
+  /* id des Ersatzfelds (eindeutig je Formular) */
+  id: string
+}
+const { id } = Astro.props
+
+const configuration = JSON.stringify({
+  humanInteractionSignature: false,
+  validationMessage: 'Bitte setz den Haken bei „Ich bin kein Roboter“.',
+})
+---
+
+<div class="svh-captcha" data-captcha>
+  <altcha-widget
+    challenge={formActions.challenge}
+    auto="onfocus"
+    name="altcha"
+    language="de"
+    configuration={configuration}
+  ></altcha-widget>
+  <div class="svh-field svh-captcha__fallback">
+    <label for={id}>
+      Spamschutz: Bitte tippe das Wort <strong>{spamCheck.word}</strong> ein. <span class="req">*</span>
+    </label>
+    <input
+      class="svh-input"
+      id={id}
+      name="spamcheck"
+      type="text"
+      required
+      maxlength="60"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      data-captcha-fallback
+    />
+  </div>
+</div>

@@ -1,6 +1,7 @@
 ---
 /* Spenden-Formular: Spende ankündigen / Spendenquittung anfordern */
 import Icon from './Icon.astro'
+import SpamCheck from './SpamCheck.astro'
 import { donate, donationPurposes } from '../data/donate.js'
 import { formActions } from '../data/forms.js'
 
@@ -107,6 +108,7 @@ const hasBank = Boolean(donate.bank.iban)
       <a href="/datenschutz/">Datenschutzerklärung</a>. <span class="req">*</span>
     </span>
   </label>
+  <SpamCheck id="df-spamcheck" />
   <div class="svh-hp" aria-hidden="true">
     <label>
       Website <input type="text" name="website" tabindex="-1" autocomplete="off" />

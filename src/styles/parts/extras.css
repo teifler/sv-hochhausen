@@ -1040,3 +1040,18 @@ html:not(.js) [data-filter-group] {
   font-size: 0.84rem;
   color: var(--svh-muted);
 }
+
+/* Spamschutz in den Formularen (components/SpamCheck.astro): ALTCHA-Widget in den Vereinsfarben.
+   Mit JavaScript ist das Ersatzfeld (Wort eintippen) ausgeblendet – scripts/forms.js zeigt es,
+   wenn das Widget im Browser nicht läuft (.is-fallback). */
+.svh-captcha altcha-widget {
+  --altcha-border-color: var(--svh-line);
+  --altcha-border-width: 1.5px;
+  --altcha-border-radius: var(--svh-radius-sm);
+  --altcha-color-primary: var(--svh-blue);
+  --altcha-checkbox-outline-color: var(--svh-red);
+  display: block;
+}
+.js .svh-captcha:not(.is-fallback) .svh-captcha__fallback {
+  display: none;
+}

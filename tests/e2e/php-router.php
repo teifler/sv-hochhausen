@@ -17,7 +17,7 @@ $notFound = static function () use ($root): bool {
 if ($file === false || ($file !== $root && strpos($file, $root . '/') !== 0)) {
     return $notFound();
 }
-if (preg_match('#/(_lib\.php|config\.json)$#', $file)) {
+if (preg_match('#/(_[^/]*\.php|config\.json)$#', $file)) {
     http_response_code(403);
     return true;
 }
