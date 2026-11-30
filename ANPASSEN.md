@@ -166,15 +166,15 @@ Spendenquittungen ausstellen kann. **Mitgliedsbeiträge** (30/20/45 € pro Jahr
 als schlichte Schriftkachel. Logos bitte direkt beim Sponsor anfragen (Freigabe!).
 Sponsoren erscheinen auf `/sponsoren/` und in der Leiste „Danke an unsere Sponsoren“ auf der Startseite.
 
+**Teamshop:** Der Link zum Vereinsshop steht in `src/data/site.js` unter `teamshop` (`url`). Er erscheint im Menü
+„Verein“, im Footer, in der Suche und als Kachel „Teamshop“ auf der Startseite. Ändert sich die Shop-Adresse, reicht es,
+sie dort auszutauschen.
+
 ## 11. Animationen
 
 Muss nichts eingestellt werden. Wer im Betriebssystem „Bewegung reduzieren“ aktiviert hat, bekommt die Seite automatisch
 ohne Animationen. Zahlen, die hochzählen sollen, tragen im HTML `data-count="280"`; der Countdown zum nächsten Spiel
 und die „Heute“-Markierung im Wochenplan berechnen sich von selbst.
-
-**Teamshop:** Der Link zum Vereinsshop steht in `src/data/site.js` unter `teamshop` (`url`). Er erscheint im Menü
-„Verein“, im Footer, in der Suche und als Kachel „Teamshop“ auf der Startseite. Ändert sich die Shop-Adresse, reicht es,
-sie dort auszutauschen.
 
 ## 12. Vor dem Livegang prüfen
 
