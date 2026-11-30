@@ -41,10 +41,13 @@ function instagramEntries() {
 
 /**
  * Alle Galerie-Einträge, neueste zuerst (Instagram vor Archiv).
- * @param {{limit?: number, thumbWidth?: number, fullWidth?: number}} o
+ * `exclude` = Dateinamen eigener Fotos, die auf der Seite schon anderswo stehen (z. B. das Hero-Foto).
+ * @param {{limit?: number, thumbWidth?: number, fullWidth?: number, exclude?: string[]}} o
  */
-export async function galleryItems({ limit = Infinity, thumbWidth = 600, fullWidth = 1600 } = {}) {
-  const own = ownEntries().sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+export async function galleryItems({ limit = Infinity, thumbWidth = 600, fullWidth = 1600, exclude = [] } = {}) {
+  const own = ownEntries()
+    .filter((e) => !exclude.includes(e.id.replace(/^foto-/, '')))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
   const list = [...instagramEntries(), ...own].slice(0, limit)
   return Promise.all(
     list.map(async (it) => {

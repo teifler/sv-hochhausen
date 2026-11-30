@@ -39,6 +39,10 @@ if (asset) {
   logo = { src: s.logo, width: 240, height: 96 }
 }
 const meta = [s.category, s.place].filter(Boolean).join(' · ')
+/* Schriftkachel: sehr lange Einzelwörter (z. B. „Sachverständigenbüro“) etwas kleiner setzen */
+const longWord = String(s.name)
+  .split(/[\s-]+/)
+  .some((w: string) => w.length > 14)
 ---
 
 <a
@@ -60,7 +64,7 @@ const meta = [s.category, s.place].filter(Boolean).join(' · ')
         decoding="async"
       />
     ) : (
-      <span class="svh-sponsor__wordmark">{s.name}</span>
+      <span class:list={['svh-sponsor__wordmark', longWord && 'svh-sponsor__wordmark--long']}>{s.name}</span>
     )}
   </span>
   {!compact && (

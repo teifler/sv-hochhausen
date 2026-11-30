@@ -619,6 +619,12 @@ a.svh-info-card:hover {
   text-transform: uppercase;
   text-align: center;
   color: var(--svh-ink);
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.svh-sponsor__wordmark--long {
+  font-size: clamp(1.15rem, 1.9vw, 1.35rem);
 }
 .svh-sponsor__body {
   display: flex;

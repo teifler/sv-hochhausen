@@ -19,6 +19,27 @@ export const sponsors = [
     place: 'Pestalozziallee 33, 97941 Tauberbischofsheim',
     url: 'https://www.edeka.de/maerkte/024331/',
   },
+  {
+    id: 'automobile-siehr',
+    name: 'Automobile Daniel Siehr',
+    category: 'Autohaus & Kfz-Werkstatt',
+    place: 'Tauberbischofsheim', // Straße steht nicht auf der Website des Sponsors
+    url: 'https://www.automobile-siehr.de/',
+  },
+  {
+    id: 'pflegedienst-thum',
+    name: 'Pflegedienst Thum',
+    category: 'Ambulanter Pflegedienst',
+    place: 'Daimlerstraße 10, 97941 Tauberbischofsheim',
+    url: 'https://www.pflegedienst-thum.de/',
+  },
+  {
+    id: 'kfz-sachverstaendiger-muench',
+    name: 'Kfz-Sachverständigenbüro Stefan Münch',
+    category: 'Kfz-Sachverständiger',
+    place: 'Steppersgasse 11, 97941 Tauberbischofsheim',
+    url: 'https://gutachter-tauberbischofsheim.de/',
+  },
 ]
 
 /* Partner & Links (Spielbetrieb, Verband, Stadt) */

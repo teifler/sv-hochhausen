@@ -10,9 +10,16 @@
    Herkunft der aktuellen Fotos: alte Vereinswebsite
    (sportverein-hochhausen.de) und fussball.de – jeweils vom
    Verein selbst veröffentlicht. Stand: 27.10.2026.
+   Ausnahme: sportplatz.jpg (Luftbild, Hero der Startseite) wurde
+   am 30.11.2026 für die neue Website bereitgestellt.
    ========================================================= */
 
 export const photoInfo = {
+  sportplatz: {
+    title: 'Unser Sportplatz',
+    category: 'Vereinsleben',
+    caption: 'Der Sportplatz mit Vereinsheim von oben',
+  },
   'football-spg-2024-25-poster': {
     title: 'Spielgemeinschaft 2024/25',
     category: 'Fußball',

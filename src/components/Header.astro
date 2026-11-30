@@ -43,9 +43,17 @@ function groupActive(item: any) {
                   <a
                     class:list={['svh-nav__menu-link', !c.to.includes('#') && path === c.to && 'is-active']}
                     href={c.to}
+                    target={c.external ? '_blank' : undefined}
+                    rel={c.external ? 'noopener noreferrer' : undefined}
                   >
-                    <b>{c.label}</b>
-                    <small>{c.desc}</small>
+                    <b>
+                      {c.label}
+                      {c.external && <Icon name="external" class="svh-ext" />}
+                    </b>
+                    <small>
+                      {c.desc}
+                      {c.external && <span class="svh-visually-hidden"> (öffnet in neuem Fenster)</span>}
+                    </small>
                   </a>
                 ))}
               </div>

@@ -93,7 +93,16 @@ export const instagram = {
   url: 'https://www.instagram.com/sv_hochhausen/',
 }
 
-/* Haupt-Navigation (Desktop + Mobile). children -> Dropdown. */
+/* Teamshop (Vereinskleidung, extern bei MyTeamShop) – erscheint im Menü „Verein“,
+   im Footer, in der Suche und als Kachel „Mitmachen“ auf der Startseite. */
+export const teamshop = {
+  label: 'Teamshop',
+  url: 'https://svhochhausen.myteamshop.de/',
+  desc: 'Vereinskleidung online bestellen',
+}
+
+/* Haupt-Navigation (Desktop + Mobile). children -> Dropdown.
+   external: true -> Link auf eine fremde Seite (öffnet in neuem Fenster). */
 export const nav = [
   { label: 'Aktuelles', to: '/aktuelles/' },
   {
@@ -107,6 +116,7 @@ export const nav = [
       { label: 'Satzung & Downloads', to: '/mitglied-werden/#downloads', desc: 'Satzung, Aufnahmeantrag' },
       { label: 'Spenden', to: '/spenden/', desc: 'Den Verein direkt unterstützen' },
       { label: 'Sponsoren', to: '/sponsoren/', desc: 'Danke an unsere Unterstützer' },
+      { label: teamshop.label, to: teamshop.url, desc: teamshop.desc, external: true },
     ],
   },
   {
@@ -172,6 +182,7 @@ export const footerNav = [
       { label: 'Spenden', to: '/spenden/' },
       { label: 'Sponsoren', to: '/sponsoren/' },
       { label: 'Sponsor werden', to: '/sponsoren/#sponsor-werden' },
+      { label: teamshop.label, to: teamshop.url, external: true },
       { label: 'Vereinsleben', to: '/vereinsleben/' },
       { label: 'Galerie', to: '/galerie/' },
     ],

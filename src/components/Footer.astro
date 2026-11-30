@@ -33,9 +33,17 @@ const c = contact.main
     {footerNav.map((col) => (
       <div class="svh-footer__col">
         <h2>{col.title}</h2>
-        {col.links.map((l) => (
-          <a href={l.to}>{l.label}</a>
-        ))}
+        {col.links.map((l) =>
+          l.external ? (
+            <a href={l.to} target="_blank" rel="noopener noreferrer">
+              {l.label}
+              <Icon name="external" class="svh-ext" />
+              <span class="svh-visually-hidden"> (öffnet in neuem Fenster)</span>
+            </a>
+          ) : (
+            <a href={l.to}>{l.label}</a>
+          ),
+        )}
       </div>
     ))}
     <div class="svh-footer__col">

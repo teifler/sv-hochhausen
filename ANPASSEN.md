@@ -172,11 +172,17 @@ Muss nichts eingestellt werden. Wer im Betriebssystem „Bewegung reduzieren“ 
 ohne Animationen. Zahlen, die hochzählen sollen, tragen im HTML `data-count="280"`; der Countdown zum nächsten Spiel
 und die „Heute“-Markierung im Wochenplan berechnen sich von selbst.
 
+**Teamshop:** Der Link zum Vereinsshop steht in `src/data/site.js` unter `teamshop` (`url`). Er erscheint im Menü
+„Verein“, im Footer, in der Suche und als Kachel „Teamshop“ auf der Startseite. Ändert sich die Shop-Adresse, reicht es,
+sie dort auszutauschen.
+
 ## 12. Vor dem Livegang prüfen
 
 - **Bankverbindung:** vom Kassenwart bestätigen lassen – vor allem den Kontoinhaber genau so, wie er bei der Sparkasse
   geführt wird (Banken gleichen den Empfängernamen bei Überweisungen ab). Beiträge noch aktuell?
-- **Sponsoren:** Liste der bisherigen Sponsoren (alte Seite „Sponsoren“) und die Logos eintragen (Abschnitt 10).
+- **Sponsoren:** Vier Sponsoren sind eingetragen (E center Dürr, Automobile Daniel Siehr, Pflegedienst Thum,
+  Kfz-Sachverständigenbüro Stefan Münch), noch ohne Logo. Logos beim Sponsor anfragen und ablegen (Abschnitt 10).
+  Bei Automobile Siehr fehlt die Straße (steht nicht auf deren Website).
 - **Konradsaal:** Adresse „Pfarrgasse 1“ (laut Veranstaltungskalender) kurz bestätigen – `src/data/venues.js`/`site.js`.
 - **Fotos:** Die abgebildeten Personen auf den Vereinsfotos (alte Website/fussball.de) kurz fragen, ob sie mit der neuen
   Website einverstanden sind. Neue Fotos (Instagram/WhatsApp) einfach schicken – Abschnitt 4.
