@@ -91,9 +91,13 @@ alle einzeln angesehen: keine erkennbaren Personen, keine Logos. Austauschen: Nu
 
 **Variante A – einfach (empfohlen):**
 
-1. Auf [behold.so](https://behold.so) mit dem Instagram-Konto **@sv_hochhausen** anmelden und einen Feed anlegen.
-2. Die **JSON-Feed-URL** kopieren (beginnt mit `https://feeds.behold.so/…`).
-3. In GitHub → _Settings → Environments → production_ → _Add secret_: Name `INSTAGRAM_FEED_URL`, Wert = diese URL.
+1. Das Instagram-Konto muss ein **Profi-Konto** sein (Unternehmen oder Creator). Private Konten lassen sich seit
+   Dezember 2024 nicht mehr verbinden. Umstellen in der Instagram-App: _Einstellungen und Privatsphäre → Kontotyp und
+   Tools → Zu professionellem Konto wechseln_ (kostenlos, lässt sich zurückstellen).
+2. Auf [behold.so](https://behold.so) mit dem Instagram-Konto **@sv_hochhausen** anmelden und einen Feed anlegen. Das
+   Instagram-Passwort gibt man dabei nur bei Instagram selbst ein, Behold und die Website bekommen es nie.
+3. Die **JSON-Feed-URL** kopieren (beginnt mit `https://feeds.behold.so/…`).
+4. In GitHub → _Settings → Environments → production_ → _Add secret_: Name `INSTAGRAM_FEED_URL`, Wert = diese URL.
    Die Bilder erscheinen beim nächsten Build (spätestens in der Nacht).
 
 **Variante B:** Instagram-API-Token (Business-/Creator-Konto) als `INSTAGRAM_TOKEN` hinterlegen.
