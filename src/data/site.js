@@ -32,6 +32,8 @@ export const club = {
     court: 'Amtsgericht Mannheim',
     number: 'VR 560044',
   },
+  /* Impressum: verantwortlich für den Inhalt nach § 18 Abs. 2 MStV (Anschrift = Vereinsadresse) */
+  editorialResponsible: 'Philipp Seethaler',
   website: 'https://www.sportverein-hochhausen.de',
 }
 

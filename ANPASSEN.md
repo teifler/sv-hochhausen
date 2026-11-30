@@ -174,16 +174,18 @@ und die „Heute“-Markierung im Wochenplan berechnen sich von selbst.
 - **Konradsaal:** Adresse „Pfarrgasse 1“ (laut Veranstaltungskalender) kurz bestätigen – `src/data/venues.js`/`site.js`.
 - **Fotos:** Die abgebildeten Personen auf den Vereinsfotos (alte Website/fussball.de) kurz fragen, ob sie mit der neuen
   Website einverstanden sind. Neue Fotos (Instagram/WhatsApp) einfach schicken – Abschnitt 4.
-- **Impressum:** verantwortliche Person nach § 18 Abs. 2 MStV eintragen (`src/pages/impressum.astro`, Badge „Bitte ergänzen“).
-- **Datenschutz:** Mustertext prüfen (lassen), Hinweis-Kasten oben in `src/pages/datenschutz.astro` danach entfernen.
+- **Impressum:** Verantwortlich nach § 18 Abs. 2 MStV ist Philipp Seethaler (`src/data/site.js` →
+  `editorialResponsible`). Bei einem Wechsel dort den Namen ändern.
+- **Datenschutz:** Der Text in `src/pages/datenschutz.astro` passt zu dem, was die Website tatsächlich nutzt (Stand
+  November 2026). Kommt ein neuer Dienst dazu oder ändert sich der Mailweg, den Text ergänzen. In der
+  Hosting-Verwaltung den Vertrag zur Auftragsverarbeitung mit Hetzner abschließen, falls noch nicht geschehen.
 - **Wappen:** Das Original-Wappen ist eingebaut (`src/assets/wappen.png`, 201 × 240 px, von der alten Vereinsseite).
   Falls es eine größere Datei oder eine Vektorversion (SVG/PDF) gibt: einfach ersetzen – Favicon und Vorschaubild
   (`public/favicon*.png`, `public/og.jpg`) baue ich dann neu.
 - **Downloads:** Mitgliedsantrag, Satzung und die Vereinschronik (Word, ca. 30 MB) sind von der alten Website
   übernommen (`public/downloads/`).
-- **Domain & SSL:** Beim Domain-Anbieter **nur die A-/AAAA-Einträge** für die Domain und für `www` auf den Webspace
-  umstellen – die **MX-Einträge (E-Mail) nicht anfassen**. Danach in der Hosting-Verwaltung das kostenlose
-  SSL-Zertifikat für beide Namen (mit und ohne `www`) aktivieren und in `src/data/hosting.js` `forceHttps: true` setzen.
-  Hauptadresse ist `https://www.sportverein-hochhausen.de`, die Adresse ohne `www` leitet automatisch dorthin.
+- **Domain & SSL:** erledigt (November 2026). Die Domain zeigt auf den Webspace, das SSL-Zertifikat gilt für beide
+  Namen (mit und ohne `www`), und `forceHttps: true` in `src/data/hosting.js` leitet alles auf
+  `https://www.sportverein-hochhausen.de` um.
 - **Formulare:** Nach dem ersten Upload beide Formulare (Kontakt, Spende) einmal ausprobieren – kommt die Mail im
   Vereinspostfach an?

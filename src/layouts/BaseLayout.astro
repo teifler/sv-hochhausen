@@ -21,7 +21,7 @@ interface Props {
 }
 const { title, description = `${club.legalName}: ${club.tagline}`, image = '/og.jpg', noindex = false } = Astro.props
 const fullTitle = title ? `${title} | SV Hochhausen 1946` : 'SV Hochhausen 1946 e.V. – Mehr als Fußball'
-const site = Astro.site ?? new URL('https://sv-hochhausen.vercel.app')
+const site = Astro.site ?? new URL('https://www.sportverein-hochhausen.de')
 const canonical = new URL(Astro.url.pathname, site).href
 const ogImage = new URL(image, site).href
 

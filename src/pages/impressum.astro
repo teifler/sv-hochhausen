@@ -45,9 +45,11 @@ const c = contact.main
 
       <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
       <p>
-        <span class="svh-badge svh-badge--placeholder">Bitte ergänzen</span>
+        {club.editorialResponsible}
         <br />
-        Name der verantwortlichen Person, Anschrift wie oben
+        {c.street}
+        <br />
+        {c.zip} {c.city}
       </p>
 
       <h3>Verbraucherstreitbeilegung</h3>

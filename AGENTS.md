@@ -42,7 +42,7 @@ Nordic Walking, Wandern) gleichwertig darstellen.
    (`scripts/check-staged.mjs`) `.env`-Dateien, private Schlüssel, `passwort = …`-Zeilen, Dateien > 50 MB und **jeden Wert
    aus der lokalen `.env`** in Dateien und Commit-Nachrichten – trotzdem selbst aufpassen.
 2. **Keine Daten erfinden.** Unbekanntes als Platzhalter markieren (z. B. Bankdaten in `donate.js` = `null`,
-   Impressum § 18 MStV = Badge „Bitte ergänzen“). Lieber eine Lücke als eine falsche Telefonnummer.
+   fehlende Angaben = Badge „Bitte ergänzen“ mit `svh-badge--placeholder`). Lieber eine Lücke als eine falsche Telefonnummer.
 3. **Keine fremden Inhalte.** UX-Inspiration: SC Freiburg, Eintracht Frankfurt, FC St. Pauli – aber **kein**
    Code/Text/Bild von dort, **keine** Bilder oder Logos anderer Vereine, **keine** nachgebauten Sponsor-Logos.
 4. **Datenschutz:** Beim Laden einer Seite keine Anfragen an Dritte. Schriften und Bilder lokal; externe Inhalte
@@ -291,7 +291,8 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
   `DEPLOY_KNOWN_HOSTS`, optional `INSTAGRAM_FEED_URL`/`INSTAGRAM_TOKEN`. Einrichten: `bash scripts/deploy-secrets.sh`
   (liest `.env` + Schlüssel, zeigt keine Werte). Der Workflow gibt keine Verbindungsdaten aus (Regel 1).
 - `--delete` entfernt auf dem Webspace alles, was nicht in `dist/` liegt – vor dem ersten Deploy Webroot prüfen.
-- HTTPS-Zwang + HSTS erst einschalten (`src/data/hosting.js → forceHttps`), wenn das SSL-Zertifikat aktiv ist.
+- HTTPS-Zwang + HSTS (`src/data/hosting.js → forceHttps`) ist seit 30.11.2026 an (SSL-Zertifikat für beide Namen
+  aktiv). Nur ausschalten, wenn das Zertifikat wegfällt, sonst ist die Seite nicht erreichbar.
 - Hauptadresse `https://www.sportverein-hochhausen.de` (`SITE` in `astro.config.mjs`, wie die alte Vereinsseite); die
   `.htaccess` leitet die Adresse ohne `www` per 301 dorthin (Host-Regel vor der HTTPS-Regel → nur ein Sprung).
 - Domain-Umzug: nur A/AAAA (Domain + `www`) beim Domain-Anbieter ändern, MX (E-Mail) bleibt. Formular-Mails gehen per
@@ -312,17 +313,16 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
 ## 11. Offene Punkte
 
 **Vom Verein zu liefern:** Bestätigung Bankverbindung/Kontoinhaber durch den Kassenwart, fussball.de-Widget-Code,
-Instagram-Feed-URL/Token, verantwortliche Person nach § 18 MStV (Impressum), Wappen als Vektordatei
-(optional), mehr/aktuelle Fotos, aktuelle News/Termine (alte Seiten „Aktuelles“/„Termine“ waren nicht auslesbar),
-Sponsorenliste der alten Seite (WebFetch auf /sponsoren/ scheitert) + Sponsor-Logos, Bestätigung Konradsaal
-Pfarrgasse 1, Prüfung der Datenschutzerklärung, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der
-abgebildeten Personen für die übernommenen Vereinsfotos.
+Instagram-Feed-URL/Token, Wappen als Vektordatei (optional), mehr/aktuelle Fotos, aktuelle News/Termine (alte Seiten
+„Aktuelles“/„Termine“ waren nicht auslesbar), Sponsorenliste der alten Seite (WebFetch auf /sponsoren/ scheitert) +
+Sponsor-Logos, Bestätigung Konradsaal Pfarrgasse 1, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der
+abgebildeten Personen für die übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die
+Datenschutzerklärung nennt Hetzner als Auftragsverarbeiter).
 
 **Technisch:**
 
-- Livegang auf dem Webspace: Deploy-Schlüssel hinterlegen, Secrets setzen, Webroot prüfen, `DEPLOY_ENABLED` setzen,
-  Testmail über beide Formulare (kommt sie im Vereinspostfach an?), DNS der Domain umstellen, SSL aktivieren, dann
-  `forceHttps: true`.
+- Livegang erledigt (Deploy, DNS, SSL, `forceHttps`). Offen: Testmail über beide Formulare (kommt sie im
+  Vereinspostfach und über die Weiterleitung bei den Vorsitzenden an?).
 - `package.json → overrides.minimatch` (^11, Sicherheitsfix) entfernen, sobald ESLint/typescript-eslint selbst minimatch
   11 nutzen.
 - `npm run check` (astro check) meldet 28 Typfehler im Bestand (implizite `any`, Index-Zugriffe) – daher nicht in der CI.
