@@ -200,7 +200,6 @@ Parallax `[data-parallax]`.
 - Spam: Honeypot `website` (gibt still „ok“ zurück), Zeitsperre `ts` < 3 s. `ts` setzt erst `forms.js` – fehlt es
   (kein JS), wird bewusst **nicht** geblockt. Header-Injection: einzeilige Felder via `svh_line()`, Namen im `Reply-To`
   gequotet bzw. RFC-2047-kodiert. Abgedeckt durch `tests/e2e/formulare.spec.js` (läuft mit PHP in der CI).
-
 - Spamschutz **ALTCHA** (Proof-of-Work, selbst gehostet, keine Cookies, keine fremden Server): `components/SpamCheck.astro`
   (`<altcha-widget auto="onfocus">` + Ersatzfeld `spamcheck`), `scripts/forms.js` (Widget, Du-Texte, Umschalten),
   `public/api/altcha.php` (GET → signierte Aufgabe), `public/api/_altcha.php` (Erzeugen/Prüfen, PHP ≥ 7.4 – gleiches
