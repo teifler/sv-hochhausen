@@ -590,6 +590,10 @@ html:not(.js) [data-filter-group] {
   margin: 0;
   color: var(--svh-ink-2);
 }
+.svh-roles__vacant {
+  color: var(--svh-muted);
+  font-style: italic;
+}
 .svh-roles a {
   color: var(--svh-red);
   font-weight: 600;
