@@ -1,7 +1,8 @@
 /* =========================================================
    Vorstand & Ansprechpersonen
    Quelle: Vorstandsseite und Impressum der bisherigen
-   Vereinswebsite (Stand 27.10.2026). Drei gleichberechtigte
+   Vereinswebsite (Stand 27.10.2026), Änderungen laut Verein
+   vom 30.11.2026. Drei gleichberechtigte
    Vorsitzende bilden den vertretungsberechtigten Vorstand.
    Persönliche Kontaktdaten werden bewusst nicht veröffentlicht –
    Anfragen laufen über info@sportverein-hochhausen.de.
@@ -19,13 +20,17 @@ export const chairs = [
   { name: 'Armin Gärtner', role: 'Vorsitzender', initials: 'AG', seed: 3 },
 ]
 
+/* names: [] = Amt derzeit unbesetzt (Anzeige „derzeit unbesetzt“) */
 export const officers = [
   { role: 'Schriftführer', names: ['Thomas Göhring'] },
   { role: 'Schatzmeister / Kassenwart', names: ['Franz-Steffen Dörr'] },
-  { role: 'Jugendleiter', names: ['Martin Michel'] },
+  { role: 'Jugendleiter', names: [] },
   { role: 'Platzwart', names: ['Sebastian Michel'] },
   { role: 'Werbung, Marketing & Sponsoring', names: ['Philipp Seethaler'] },
-  { role: 'Beisitzer', names: ['Alexander Harter', 'Daniel Siehr', 'Martin Michel', 'Maximilian Koll'] },
+  {
+    role: 'Beisitzer',
+    names: ['Alexander Harter', 'Daniel Siehr', 'Marvin Rothmeyer', 'Maximilian Koll', 'Tim Teller'],
+  },
   { role: 'Kassenprüfer', names: ['Siegfried Siehr', 'Wolfgang Schimpf'] },
 ]
 

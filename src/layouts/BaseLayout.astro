@@ -1,9 +1,14 @@
 ---
 /* Grundlayout aller Seiten */
 import '@fontsource-variable/inter/wght.css'
-import '@fontsource/barlow-condensed/latin-500.css'
+/* Barlow Condensed nur 600 + 700: Texte mit font-weight 500 nutzen laut CSS-Font-Matching automatisch
+   den 600er – eine Schriftdatei (21 kB) weniger auf dem kritischen Pfad */
 import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
+/* Dieselben Dateien wie im Fontsource-CSS (gleicher Inhalt → gleicher Hash) – per Preload schon parallel zum CSS laden */
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import barlow600 from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url'
+import barlow700 from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url'
 import '../styles/global.css'
 
 import Header from '../components/Header.astro'
@@ -68,6 +73,11 @@ const ld = {
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {/* Schriften früh anfordern: Der Wechsel von der Ersatzschrift passiert dann meist vor dem ersten Bild –
+         kein zweites Layout der ganzen Seite danach (Total Blocking Time) */}
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={barlow700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={barlow600} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>

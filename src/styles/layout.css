@@ -17,6 +17,11 @@
 /* Sektions-Abstände */
 .svh-section {
   padding-block: clamp(3.25rem, 7vw, 6rem);
+  /* Abschnitte außerhalb des Bildschirms erst berechnen, wenn sie in die Nähe kommen: spart beim Laden
+     und nach dem Schriftwechsel viel Style/Layout (Total Blocking Time), Bilder darin laden später.
+     ACHTUNG: schaltet Containment ein – kein position: fixed (Modal, Lightbox) innerhalb von .svh-section. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
 .svh-section--tight {
   padding-block: clamp(2.25rem, 4.5vw, 3.5rem);
@@ -124,6 +129,12 @@
   display: grid;
   gap: clamp(1rem, 2.2vw, 1.6rem);
 }
+/* Spalten dürfen schmaler werden als das längste unteilbare Wort darin
+   (z. B. „Hochhausen/Tauberbischofsheim“) – sonst wird die Spalte breiter als
+   der Bildschirm und der Rand abgeschnitten. */
+.svh-grid > * {
+  min-width: 0;
+}
 .svh-grid--2 {
   grid-template-columns: repeat(2, 1fr);
 }
@@ -134,7 +145,7 @@
   grid-template-columns: repeat(4, 1fr);
 }
 .svh-grid--auto {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 }
 
 @media (max-width: 1000px) {

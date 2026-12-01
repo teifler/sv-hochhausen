@@ -28,17 +28,13 @@
     opacity 0.7s var(--svh-ease),
     transform var(--svh-t-slow) var(--svh-ease);
 }
-/* Bis zum Laden unsichtbar. Sicherheitsnetz: nach 2,5 s auf jeden Fall
-   sichtbar. Bewusst :not(.is-loaded) statt „animation: none“, damit
-   danach z. B. der Ken-Burns-Effekt im Hero greifen kann. */
-.js .svh-img:not(.is-loaded) {
+/* Bilder sind standardmäßig sichtbar. motion.js setzt .is-pending nur bei
+   Bildern, die beim Start noch nicht geladen sind UND außerhalb des
+   Bildschirms liegen – die blenden beim Laden weich ein. Bilder im ersten
+   Bildschirm hängen so nie vom JavaScript ab (schneller LCP).
+   Kein „animation“ hier, damit der Ken-Burns-Effekt im Hero erhalten bleibt. */
+.js .svh-img.is-pending {
   opacity: 0;
-  animation: svh-show 0s 2.5s forwards;
-}
-@keyframes svh-show {
-  to {
-    opacity: 1;
-  }
 }
 
 /* --- Hero: Einstieg, Ken-Burns, Scroll-Hinweis ----------- */

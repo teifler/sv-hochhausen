@@ -91,9 +91,13 @@ alle einzeln angesehen: keine erkennbaren Personen, keine Logos. Austauschen: Nu
 
 **Variante A – einfach (empfohlen):**
 
-1. Auf [behold.so](https://behold.so) mit dem Instagram-Konto **@sv_hochhausen** anmelden und einen Feed anlegen.
-2. Die **JSON-Feed-URL** kopieren (beginnt mit `https://feeds.behold.so/…`).
-3. In GitHub → _Settings → Environments → production_ → _Add secret_: Name `INSTAGRAM_FEED_URL`, Wert = diese URL.
+1. Das Instagram-Konto muss ein **Profi-Konto** sein (Unternehmen oder Creator). Private Konten lassen sich seit
+   Dezember 2024 nicht mehr verbinden. Umstellen in der Instagram-App: _Einstellungen und Privatsphäre → Kontotyp und
+   Tools → Zu professionellem Konto wechseln_ (kostenlos, lässt sich zurückstellen).
+2. Auf [behold.so](https://behold.so) mit dem Instagram-Konto **@sv_hochhausen** anmelden und einen Feed anlegen. Das
+   Instagram-Passwort gibt man dabei nur bei Instagram selbst ein, Behold und die Website bekommen es nie.
+3. Die **JSON-Feed-URL** kopieren (beginnt mit `https://feeds.behold.so/…`).
+4. In GitHub → _Settings → Environments → production_ → _Add secret_: Name `INSTAGRAM_FEED_URL`, Wert = diese URL.
    Die Bilder erscheinen beim nächsten Build (spätestens in der Nacht).
 
 **Variante B:** Instagram-API-Token (Business-/Creator-Konto) als `INSTAGRAM_TOKEN` hinterlegen.
@@ -141,12 +145,12 @@ _Deploy_ → _Run workflow_.
 
 ## 9. Spenden: Bankverbindung (`src/data/donate.js`)
 
-Eingetragen ist das Vereinskonto aus dem offiziellen Aufnahmeantrag: **SV Hochhausen, Sparkasse Tauberfranken,
-IBAN DE48 6735 2565 0002 0366 22, BIC SOLADES1TBB** (Prüfziffer geprüft). Die Spendenseite zeigt die Daten mit
-Kopier-Knöpfen und einem **GiroCode** (QR für Banking-Apps), der beim Build automatisch aus diesen Daten entsteht.
-Ändert sich das Konto, nur `donate.js` anpassen. Optional `paypalUrl`. `receipts: true`, wenn der Verein
-Spendenquittungen ausstellen kann. **Mitgliedsbeiträge** (30/20/45 € pro Jahr, ebenfalls aus dem Aufnahmeantrag) stehen in
-`src/data/membership.js`.
+Eingetragen ist das Vereinskonto, am 30.11.2026 vom Verein bestätigt: **Sportverein 1946 Hochhausen/Tauber e.V.,
+Sparkasse Tauberfranken, IBAN DE48 6735 2565 0002 0366 22, BIC SOLADES1TBB** (Prüfziffer geprüft). Die Spendenseite
+zeigt die Daten mit Kopier-Knöpfen und einem **GiroCode** (QR für Banking-Apps), der beim Build automatisch aus diesen
+Daten entsteht. Ändert sich das Konto, nur `donate.js` anpassen. Der Verein darf Spendenquittungen ausstellen
+(`receipts: true`). Einen PayPal-Link will der Verein nicht, `paypalUrl` bleibt deshalb leer. **Mitgliedsbeiträge**
+(30/20/45 € pro Jahr, ebenfalls bestätigt) stehen in `src/data/membership.js`.
 
 ## 10. Sponsoren eintragen (`src/data/partners.js`, Liste `sponsors`)
 
@@ -178,21 +182,25 @@ und die „Heute“-Markierung im Wochenplan berechnen sich von selbst.
 
 ## 12. Vor dem Livegang prüfen
 
-- **Bankverbindung:** vom Kassenwart bestätigen lassen – vor allem den Kontoinhaber genau so, wie er bei der Sparkasse
-  geführt wird (Banken gleichen den Empfängernamen bei Überweisungen ab). Beiträge noch aktuell?
-- **Sponsoren:** Vier Sponsoren sind eingetragen. Logos liegen vor von Automobile Daniel Siehr (aus der Visitenkarte
-  ausgeschnitten – eine echte Logodatei wäre schöner) und Kfz-Sachverständigenbüro Stefan Münch. Für E center Dürr und
-  Pflegedienst Thum Logos beim Sponsor anfragen und ablegen (Abschnitt 10).
+- **Bankverbindung, Spendenquittungen, Beiträge:** am 30.11.2026 vom Verein bestätigt (Abschnitt 9).
+- **Sponsoren:** Vier Sponsoren sind eingetragen, der Verein hat alle angefragt (30.11.2026). Logos liegen vor von
+  Automobile Daniel Siehr (aus der Visitenkarte ausgeschnitten – eine echte Logodatei wäre schöner) und
+  Kfz-Sachverständigenbüro Stefan Münch. Für E center Dürr und Pflegedienst Thum fehlen sie noch; ablegen, sobald sie
+  da sind (Abschnitt 10).
+- **Darts:** Donnerstags ab 19:30 Uhr, aber nur bei genügend Teilnehmern und nach vorheriger Absprache (so steht es
+  jetzt auf der Seite). Der Ort fehlt noch.
+- **Konradsaal, Damengymnastik, Bogenschießen:** Adresse und Trainingszeiten am 01.12.2026 vom Verein bestätigt.
 - **Fotos:** Die abgebildeten Personen auf den Vereinsfotos (alte Website/fussball.de) kurz fragen, ob sie mit der neuen
-  Website einverstanden sind. Neue Fotos (Instagram/WhatsApp) einfach schicken – Abschnitt 4.
+  Website einverstanden sind. Neue Fotos (Instagram/WhatsApp) einfach schicken – Abschnitt 4. Bilder aus 2025/26 gibt
+  es, sie kommen voraussichtlich nach Weihnachten.
 - **Impressum:** Verantwortlich nach § 18 Abs. 2 MStV ist Philipp Seethaler (`src/data/site.js` →
-  `editorialResponsible`). Bei einem Wechsel dort den Namen ändern.
+  `editorialResponsible`), vom Verein bestätigt (30.11.2026). Bei einem Wechsel dort den Namen ändern.
 - **Datenschutz:** Der Text in `src/pages/datenschutz.astro` passt zu dem, was die Website tatsächlich nutzt (Stand
   November 2026). Kommt ein neuer Dienst dazu oder ändert sich der Mailweg, den Text ergänzen. In der
   Hosting-Verwaltung den Vertrag zur Auftragsverarbeitung mit Hetzner abschließen, falls noch nicht geschehen.
-- **Wappen:** Das Original-Wappen ist eingebaut (`src/assets/wappen.png`, 201 × 240 px, von der alten Vereinsseite).
-  Falls es eine größere Datei oder eine Vektorversion (SVG/PDF) gibt: einfach ersetzen – Favicon und Vorschaubild
-  (`public/favicon*.png`, `public/og.jpg`) baue ich dann neu.
+- **Wappen:** erledigt. Der Verein hat das Wappen als Vektordatei geschickt (PDF aus Adobe Illustrator, 30.11.2026).
+  Daraus stammen `src/assets/wappen.svg` (Vorlage), `src/assets/wappen.png` und `public/wappen.png` (404 × 480 px) sowie
+  die Favicons. Das Vorschaubild `public/og.jpg` ist unverändert.
 - **Downloads:** Mitgliedsantrag, Satzung und die Vereinschronik (Word, ca. 30 MB) sind von der alten Website
   übernommen (`public/downloads/`).
 - **Domain & SSL:** erledigt (November 2026). Die Domain zeigt auf den Webspace, das SSL-Zertifikat gilt für beide

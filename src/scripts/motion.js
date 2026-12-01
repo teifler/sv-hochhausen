@@ -5,23 +5,34 @@
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const root = document.documentElement
 
-/* Bilder weich einblenden, sobald geladen */
-function markLoaded(img) {
-  img.classList.add('is-loaded')
+/* Bilder weich einblenden – nur solche, die noch nicht geladen sind und
+   außerhalb des Bildschirms liegen (Bilder im Blickfeld zeigt der Browser
+   sofort, sonst würde das größte Element auf dieses Skript warten). */
+if (!reduce && 'IntersectionObserver' in window) {
+  /* IntersectionObserver statt getBoundingClientRect: erzwingt kein Layout mitten im Skript */
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const img = en.target
+      io.unobserve(img)
+      if (en.isIntersecting || img.complete) continue
+      img.classList.add('is-pending')
+      const show = () => img.classList.remove('is-pending')
+      img.addEventListener('load', show, { once: true })
+      img.addEventListener('error', show, { once: true })
+    }
+  })
+  document.querySelectorAll('img.svh-img').forEach((img) => img.complete || io.observe(img))
 }
-document.querySelectorAll('img.svh-img').forEach((img) => {
-  if (img.complete && img.naturalWidth > 0) markLoaded(img)
-  else {
-    img.addEventListener('load', () => markLoaded(img), { once: true })
-    img.addEventListener('error', () => markLoaded(img), { once: true })
-  }
-})
 
-/* Scroll-Fortschritt (Header-Leiste + Ring am Nach-oben-Button) */
+/* Scroll-Fortschritt (Header-Leiste + Ring am Nach-oben-Button).
+   --svh-p nur auf diesen beiden Elementen setzen: Auf <html> würde jede
+   Änderung (jeder Scroll-Frame) die Styles der ganzen Seite neu berechnen. */
+const progressEls = document.querySelectorAll('.svh-progress, .svh-totop__ring')
 let ticking = false
 function progress() {
-  const max = document.documentElement.scrollHeight - window.innerHeight
-  root.style.setProperty('--svh-p', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : '0')
+  const max = root.scrollHeight - window.innerHeight
+  const p = max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : '0'
+  progressEls.forEach((el) => el.style.setProperty('--svh-p', p))
   ticking = false
 }
 window.addEventListener(
@@ -35,7 +46,7 @@ window.addEventListener(
   { passive: true },
 )
 window.addEventListener('resize', progress, { passive: true })
-progress()
+requestAnimationFrame(progress) // im nächsten Frame: kein erzwungenes Layout beim Start
 
 /* Zähler hochzählen, wenn sichtbar */
 const counters = document.querySelectorAll('[data-count]')
@@ -125,5 +136,5 @@ if (para.length && !reduce) {
     { passive: true },
   )
   window.addEventListener('resize', update, { passive: true })
-  update()
+  requestAnimationFrame(update)
 }

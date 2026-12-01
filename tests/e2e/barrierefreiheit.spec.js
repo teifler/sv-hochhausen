@@ -1,14 +1,10 @@
 /* Barrierefreiheit mit axe-core (WCAG 2.1 A/AA): jede Seite der Sitemap, Desktop und Handy.
    Gemeldet werden Verstöße der Stufen „serious“ und „critical“ – mit Element und Hinweis. */
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { allPages } from './pages.js'
 
-const dir = process.env.SVH_STATIC_DIR || 'dist'
-const pages = [...readFileSync(path.join(dir, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-  (m) => new URL(m[1]).pathname,
-)
+const pages = allPages
 
 /* Ohne Animationen messen – sonst prüft axe Farben mitten im Einblenden */
 test.use({ reducedMotion: 'reduce' })

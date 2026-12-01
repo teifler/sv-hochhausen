@@ -2,6 +2,8 @@
 .svh-footer {
   background: var(--svh-dark);
   color: rgba(255, 255, 255, 0.72);
+  content-visibility: auto; /* erst berechnen, wenn in der Nähe (siehe .svh-section) */
+  contain-intrinsic-size: auto 520px;
 }
 .svh-footer::before {
   content: '';

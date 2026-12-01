@@ -44,6 +44,17 @@ img {
   height: auto;
 }
 
+/* Icons (Icon.astro) nie zusammendrücken – sonst schrumpfen sie neben umbrechendem Text in Flex-Zeilen zum Punkt */
+svg[focusable='false'] {
+  flex-shrink: 0;
+}
+
+/* <picture> aus Pic.astro (AVIF + WebP-Rückfall): ohne eigene Box, damit Regeln wie
+   „.svh-hero__bg img { height: 100% }“ weiter am Rahmen ausgerichtet sind */
+.svh-pic {
+  display: contents;
+}
+
 input,
 button,
 textarea,
@@ -81,6 +92,8 @@ h4 {
      weiß auf dunklen/Bild-Flächen (Container setzt color:#fff). */
   color: inherit;
   text-wrap: balance;
+  /* Sicherheitsnetz: ein Wort, das nicht in die Zeile passt, wird umbrochen statt abgeschnitten */
+  overflow-wrap: break-word;
 }
 
 p {

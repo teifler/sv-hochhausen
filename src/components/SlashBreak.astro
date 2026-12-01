@@ -1,0 +1,18 @@
+---
+/* Text mit Umbruchstelle nach jedem „/“ – für lange Vereinsnamen wie „SpG Hochhausen/Tauberbischofsheim“,
+   die sonst als ein einziges Wort gelten und auf schmalen Bildschirmen nicht umbrechen können. */
+interface Props {
+  text?: string
+}
+const parts = String(Astro.props.text ?? '').split('/')
+---
+
+{parts.map((part, i) =>
+  i < parts.length - 1 ? (
+    <>
+      {part}/<wbr />
+    </>
+  ) : (
+    part
+  ),
+)}

@@ -28,6 +28,7 @@ const places = venues.filter((v) => ['sportplatz', 'konradsaal', 'friedhof'].inc
     <div class="svh-container">
       <div class="svh-contact-grid">
         <div>
+          <h2 class="svh-visually-hidden">So erreichst du uns</h2>
           <div class="svh-contact-list">
             <a
               class="svh-contact-item"
@@ -46,6 +47,7 @@ const places = venues.filter((v) => ['sportplatz', 'konradsaal', 'friedhof'].inc
                   {c.street}
                   <br />
                   {c.zip} {c.city}
+                  <span class="svh-visually-hidden"> (Route in Google Maps, öffnet in neuem Fenster)</span>
                 </p>
               </div>
             </a>

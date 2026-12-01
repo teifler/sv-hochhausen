@@ -158,11 +158,16 @@
   background: #fff;
   box-shadow: var(--svh-shadow-lg);
   transform: translateX(100%);
-  transition: transform var(--svh-t-slow) var(--svh-ease);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Geschlossen: Inhalt gar nicht berechnen – spart bei jedem Seitenaufruf Layout (Total Blocking Time).
+     Beim Schließen erst nach der Animation ausblenden (allow-discrete), beim Öffnen sofort (siehe unten). */
+  content-visibility: hidden;
+  transition:
+    transform var(--svh-t-slow) var(--svh-ease),
+    content-visibility var(--svh-t-slow) allow-discrete;
 }
 .svh-mnav.is-open {
   pointer-events: auto;
@@ -172,6 +177,10 @@
 }
 .svh-mnav.is-open .svh-mnav__panel {
   transform: translateX(0);
+  content-visibility: visible;
+  transition:
+    transform var(--svh-t-slow) var(--svh-ease),
+    content-visibility 0s;
 }
 .svh-mnav__head {
   display: flex;
@@ -292,17 +301,21 @@
   backdrop-filter: blur(6px);
   opacity: 0;
   visibility: hidden;
+  content-visibility: hidden; /* geschlossen nicht berechnen (wie .svh-mnav__panel) */
   transition:
     opacity var(--svh-t) var(--svh-ease),
-    visibility var(--svh-t);
+    visibility var(--svh-t),
+    content-visibility var(--svh-t) allow-discrete;
 }
 .svh-search.is-open {
   opacity: 1;
   visibility: visible;
+  content-visibility: visible;
   /* sofort sichtbar, damit focus() aufs Suchfeld nie ins Leere geht; Ausblenden bleibt verzögert */
   transition:
     opacity var(--svh-t) var(--svh-ease),
-    visibility 0s;
+    visibility 0s,
+    content-visibility 0s;
 }
 .svh-search__box {
   width: 100%;

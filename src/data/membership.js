@@ -1,7 +1,7 @@
 /* =========================================================
    Mitgliedsbeiträge – Quelle: offizieller Aufnahmeantrag /
-   Beitrittserklärung des Vereins (PDF, Seite 2). Bei Änderung
-   hier und im PDF anpassen.
+   Beitrittserklärung des Vereins (PDF, Seite 2), am 30.11.2026 vom
+   Verein bestätigt. Bei Änderung hier und im PDF anpassen.
    ========================================================= */
 export const membershipFees = [
   { id: 'erwachsene', label: 'Erwachsene', price: 30, unit: 'pro Jahr', note: '' },
