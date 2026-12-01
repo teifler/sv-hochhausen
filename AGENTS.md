@@ -105,7 +105,7 @@ src/
   lib/          Build-Helfer (Bilder, Platzhalter, Datum, Suche, .htaccess, Formular-Konfiguration)
   scripts/      Browser-Module (Menü, Suche, Kalender, Galerie, Formulare, Animationen, Einbettungen, ICS)
   styles/       Design-System (variables.css, global.css → parts/*.css, motion.css zuletzt)
-  assets/       wappen.png, photos/ (Vereinsfotos), sponsors/, instagram/ (beim Build erzeugt, gitignored)
+  assets/       wappen.svg + .png, photos/ (Vereinsfotos), sponsors/, instagram/ (beim Build erzeugt, gitignored)
 tests/          Vitest-Unit-Tests (reine Module + Daten-Plausibilität), e2e/ (Playwright + PHP-Router)
 scripts/        prebuild.mjs (Fotos/Instagram laden), github-upload.ps1 (Windows-Upload)
 public/         Favicons, og.jpg, wappen.png (JSON-LD), api/*.php (Formulare)
@@ -153,9 +153,12 @@ nur für Vorschau-Dateien, nie für die Live-Seite (Datenschutz: keine Drittanfr
 
 ### 6.3 Wappen, Social, Einbettungen
 
-- Wappen: `src/assets/wappen.png` (Original, transparent, 201×240) → `components/Logo.astro` (WebP 1x/2x/3x, Fallback
-  gezeichneter Platzhalter). Abgeleitet: `public/wappen.png` (JSON-LD), `public/favicon.ico`, `favicon-192.png`,
-  `apple-touch-icon.png`, `public/og.jpg` (1200×630).
+- Wappen: Vorlage `src/assets/wappen.svg` (aus der Illustrator-PDF des Vereins, 30.11.2026; `pdftocairo -svg`, auf den
+  Schild zugeschnitten, 113 KB – deshalb nicht direkt eingebunden). Daraus `src/assets/wappen.png` (transparent,
+  404×480, `rsvg-convert -h 480`) → `components/Logo.astro` (WebP 1x/2x/3x, Fallback gezeichneter Platzhalter).
+  Ebenfalls aus dem SVG: `public/wappen.png` (JSON-LD), `public/favicon.ico` (16/32/48), `favicon-192.png` (Schild 176 px
+  hoch, 8 px von oben), `apple-touch-icon.png` (weiß, Schild 144 px, 18 px von oben). `public/og.jpg` (1200×630) ist ein
+  eigenes Vorschaubild.
 - Instagram: `prebuild.mjs` lädt Behold-JSON (`INSTAGRAM_FEED_URL`) oder Graph API (`INSTAGRAM_TOKEN`), speichert
   Bilder + `feed.json` in `src/assets/instagram/` (gitignored); `lib/instagram.js` + `components/InstagramFeed.astro`.
   Ohne Daten: Teaser (6–8 Stockfoto-Kacheln, `aria-hidden`, + Karte mit Profil-Link). Build bricht nie ab.
@@ -329,17 +332,23 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
 
 ## 11. Offene Punkte
 
-**Vom Verein zu liefern:** Bestätigung Bankverbindung/Kontoinhaber durch den Kassenwart, fussball.de-Widget-Code,
-Instagram-Feed-URL/Token, Wappen als Vektordatei (optional), mehr/aktuelle Fotos, aktuelle News/Termine (alte Seiten
-„Aktuelles“/„Termine“ waren nicht auslesbar), Sponsor-Logos (4 Sponsoren eingetragen, Stand 30.11.2026), Straße von
-Automobile Siehr, Bestätigung Konradsaal Pfarrgasse 1, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der
-abgebildeten Personen für die übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die
-Datenschutzerklärung nennt Hetzner als Auftragsverarbeiter).
+**Vom Verein bestätigt (30.11.2026):** Kontoinhaber + IBAN, Spendenquittungen ja, kein PayPal, Beiträge 30/20/45 €,
+Philipp Seethaler im Impressum, Datenschutzerklärung inhaltlich ok, Darts „nur bei genügend Teilnehmern und nach
+Absprache“, kein WhatsApp-Kanal, derzeit keine News. Wappen als Vektordatei geliefert (`src/assets/wappen.svg`).
+
+**Vom Verein zu liefern:** fussball.de-Widget-Code, Instagram-Verbindung (Behold-Feed-URL, ohne Passwort – siehe
+`ANPASSEN.md` Abschnitt 5), Fotos aus 2025/26 (kommen nach Weihnachten), Termine 2027, Sponsor-Logos (alle Sponsoren
+angefragt), Straße von Automobile Siehr, Ort des Darts-Abends, Bestätigung Konradsaal Pfarrgasse 1 + Zeiten der
+Damengymnastik, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der abgebildeten Personen für die
+übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die Datenschutzerklärung nennt Hetzner als
+Auftragsverarbeiter).
 
 **Technisch:**
 
-- Livegang erledigt (Deploy, DNS, SSL, `forceHttps`). Offen: Testmail über beide Formulare (kommt sie im
-  Vereinspostfach und über die Weiterleitung bei den Vorsitzenden an?).
+- Livegang erledigt (Deploy, DNS, SSL, `forceHttps`). Offen: Testmail über beide Formulare. Der Verein will die
+  Formular-Mails bei vier Leuten sehen: Die Formulare schicken weiter nur an das Vereinspostfach, die Weiterleitung an
+  die vier Adressen wird in der Hosting-Verwaltung eingerichtet (private Adressen nie ins Repo). Danach prüfen, ob die
+  Testmail bei allen vier ankommt, auch im Spam-Ordner.
 - `package.json → overrides.minimatch` (^11, Sicherheitsfix) entfernen, sobald ESLint/typescript-eslint selbst minimatch
   11 nutzen.
 - `npm run check` (astro check) meldet 28 Typfehler im Bestand (implizite `any`, Index-Zugriffe) – daher nicht in der CI.

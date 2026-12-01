@@ -126,7 +126,7 @@ export const nav = [
       { label: 'Alle Sportangebote', to: '/sport/', desc: 'Sechs Abteilungen im Überblick' },
       { label: 'Fußball', to: '/fussball/', desc: 'SpG, Spielplan & Tabelle' },
       { label: 'Bogenschießen', to: '/sport/bogenschiessen/', desc: 'Parcours, Turniere & Schnuppern' },
-      { label: 'Darts', to: '/sport/darts/', desc: 'Jeden Donnerstag ab 19:30 Uhr' },
+      { label: 'Darts', to: '/sport/darts/', desc: 'Donnerstags ab 19:30 Uhr nach Absprache' },
       { label: 'Damengymnastik', to: '/sport/damengymnastik/', desc: 'Di & Do im Konradsaal' },
       { label: 'Nordic Walking', to: '/sport/nordic-walking/', desc: 'Montags & donnerstags' },
       { label: 'Wandern', to: '/sport/wandern/', desc: 'Touren & Maiwanderung' },
