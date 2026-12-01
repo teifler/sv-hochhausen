@@ -48,7 +48,7 @@ Vergangene Termine verschwinden automatisch (täglicher Neubau, siehe 8).
 ## 3. Trainingszeiten & Ansprechpersonen
 
 - Zeiten: `src/data/sports.js` → `schedule` (`day`: 1 = Montag … 6 = Samstag, 0 = Sonntag).
-  `confirm: true` blendet den Hinweis „bitte vorher anfragen“ ein (aktuell beim Bogenschießen, Stand 2017 – bitte prüfen).
+  `confirm: true` blendet den Hinweis „bitte vorher anfragen“ ein (für unbestätigte Zeiten; derzeit nirgends nötig).
 - Vorstand & Abteilungsleitungen: `src/data/people.js`.
 
 ## 4. Fotos
@@ -180,10 +180,9 @@ und die „Heute“-Markierung im Wochenplan berechnen sich von selbst.
 
 - **Bankverbindung:** vom Kassenwart bestätigen lassen – vor allem den Kontoinhaber genau so, wie er bei der Sparkasse
   geführt wird (Banken gleichen den Empfängernamen bei Überweisungen ab). Beiträge noch aktuell?
-- **Sponsoren:** Vier Sponsoren sind eingetragen (E center Dürr, Automobile Daniel Siehr, Pflegedienst Thum,
-  Kfz-Sachverständigenbüro Stefan Münch), noch ohne Logo. Logos beim Sponsor anfragen und ablegen (Abschnitt 10).
-  Bei Automobile Siehr fehlt die Straße (steht nicht auf deren Website).
-- **Konradsaal:** Adresse „Pfarrgasse 1“ (laut Veranstaltungskalender) kurz bestätigen – `src/data/venues.js`/`site.js`.
+- **Sponsoren:** Vier Sponsoren sind eingetragen. Logos liegen vor von Automobile Daniel Siehr (aus der Visitenkarte
+  ausgeschnitten – eine echte Logodatei wäre schöner) und Kfz-Sachverständigenbüro Stefan Münch. Für E center Dürr und
+  Pflegedienst Thum Logos beim Sponsor anfragen und ablegen (Abschnitt 10).
 - **Fotos:** Die abgebildeten Personen auf den Vereinsfotos (alte Website/fussball.de) kurz fragen, ob sie mit der neuen
   Website einverstanden sind. Neue Fotos (Instagram/WhatsApp) einfach schicken – Abschnitt 4.
 - **Impressum:** Verantwortlich nach § 18 Abs. 2 MStV ist Philipp Seethaler (`src/data/site.js` →

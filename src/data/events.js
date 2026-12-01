@@ -27,6 +27,14 @@ export const eventTypes = {
 
 const clubEvents = [
   {
+    id: 'jahreshauptversammlung-2027',
+    title: 'Jahreshauptversammlung',
+    date: '2027-03-13',
+    location: 'Sportheim Hochhausen',
+    locationId: 'sportheim',
+    type: 'verein',
+  },
+  {
     id: 'maiwanderung-2027',
     title: 'Maiwanderung',
     date: '2027-05-01',
@@ -37,6 +45,14 @@ const clubEvents = [
     annual: true,
     description:
       'Die traditionelle Wanderung am 1. Mai: rund drei Stunden unterwegs rund um Hochhausen, anschließend Ausklang im Sportheim mit kühlen Getränken und Gegrilltem – für Wanderer und Gäste.',
+  },
+  {
+    id: 'autofreier-sonntag-2027',
+    title: 'Autofreier Sonntag',
+    date: '2027-08-01',
+    location: 'Parkplatz am Friedhof',
+    locationId: 'friedhof',
+    type: 'fest',
   },
 ]
 

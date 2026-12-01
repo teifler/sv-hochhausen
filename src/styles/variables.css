@@ -77,6 +77,6 @@
   --svh-acc-wandern: #46700d; /* ≥ 4,5:1 auf Weiß und auf der 14-%-Tönung (WCAG AA) */
   --svh-acc-jugend: #e07a1f;
   --svh-acc-verein: var(--svh-red);
-  --svh-acc-fest: #d6a400;
+  --svh-acc-fest: #806000; /* ≥ 4,5:1 auf Weiß und auf der 14-%-Tönung (WCAG AA) */
   --svh-acc-training: #64748b;
 }

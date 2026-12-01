@@ -3,9 +3,10 @@
    ---------------------------------------------------------
    Reihenfolge = Anzeige. Fußball ist bewusst nur EIN Angebot
    unter sechs. Zeiten & Ansprechpersonen laut bisheriger
-   Vereinswebsite (Stand 27.10.2026). `confirm: true` markiert
-   Angaben, die auf der alten Seite als älterer Stand galten
-   (z. B. Bogenschießen „Stand 2017") – bitte prüfen.
+   Vereinswebsite (Stand 27.10.2026); Bogenschießen und
+   Damengymnastik vom Verein bestätigt (01.12.2026).
+   `confirm: true` markiert unbestätigte Zeiten (Hinweis
+   „bitte vorher anmelden") – derzeit bei keiner Abteilung.
    ========================================================= */
 
 export const sports = [
@@ -62,10 +63,9 @@ export const sports = [
     place: 'Vereinsgelände am Sportplatz',
     schedule: [
       { day: 4, time: '18:00–20:00' },
-      { day: 6, time: '15:00–17:00' },
+      { day: 6, time: '14:00–16:00' },
     ],
     scheduleNote: 'In Ferien, an Feiertagen und bei Regen bitte vorher anmelden.',
-    confirm: true,
     lead: { role: 'Abteilungsleiter', name: 'August Baumann' },
   },
   {

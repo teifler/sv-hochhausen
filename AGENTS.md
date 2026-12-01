@@ -331,10 +331,9 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
 
 **Vom Verein zu liefern:** Bestätigung Bankverbindung/Kontoinhaber durch den Kassenwart, fussball.de-Widget-Code,
 Instagram-Feed-URL/Token, Wappen als Vektordatei (optional), mehr/aktuelle Fotos, aktuelle News/Termine (alte Seiten
-„Aktuelles“/„Termine“ waren nicht auslesbar), Sponsor-Logos (4 Sponsoren eingetragen, Stand 30.11.2026), Straße von
-Automobile Siehr, Bestätigung Konradsaal Pfarrgasse 1, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der
-abgebildeten Personen für die übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die
-Datenschutzerklärung nennt Hetzner als Auftragsverarbeiter).
+„Aktuelles“/„Termine“ waren nicht auslesbar), Sponsor-Logos von E center Dürr und Pflegedienst Thum (Siehr und Münch
+liegen vor, Stand 01.12.2026), Einverständnis der abgebildeten Personen für die übernommenen Vereinsfotos, Vertrag
+zur Auftragsverarbeitung mit Hetzner (die Datenschutzerklärung nennt Hetzner als Auftragsverarbeiter).
 
 **Technisch:**
 

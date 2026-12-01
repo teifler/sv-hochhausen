@@ -30,7 +30,7 @@ export const venues = [
     name: 'Konradsaal',
     theme: 'hall',
     seed: 33,
-    /* Adresse laut Veranstaltungskalender (moritz.de, „Konradsaal Hochhausen“) – vom Verein bestätigen lassen */
+    /* Adresse und Trainingszeiten vom Verein bestätigt (01.12.2026) */
     address: 'Pfarrgasse 1, 97941 Tauberbischofsheim-Hochhausen',
     maps: 'Konradsaal, Pfarrgasse 1, 97941 Tauberbischofsheim',
     text: 'Hier trainiert die Damengymnastik dienstags und donnerstags von 19:30 bis 20:30 Uhr.',
