@@ -364,10 +364,13 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
 Philipp Seethaler im Impressum, Datenschutzerklärung inhaltlich ok, Darts „nur bei genügend Teilnehmern und nach
 Absprache“, kein WhatsApp-Kanal, derzeit keine News. Wappen als Vektordatei geliefert (`src/assets/wappen.svg`).
 
+**Vom Verein bestätigt (01.12.2026):** Termine 2027 (Jahreshauptversammlung 13.03., Maiwanderung 01.05., Autofreier
+Sonntag 01.08.), Konradsaal Pfarrgasse 1 + Zeiten der Damengymnastik, Bogenschießen Do 18–20 und Sa 14–16 Uhr. Logos
+von Automobile Siehr (aus der Visitenkarte, daher auch die Straße) und Kfz-Sachverständigenbüro Münch geliefert.
+
 **Vom Verein zu liefern:** fussball.de-Widget-Code, Instagram-Verbindung (Behold-Feed-URL, ohne Passwort – siehe
-`ANPASSEN.md` Abschnitt 5), Fotos aus 2025/26 (kommen nach Weihnachten), Termine 2027, Sponsor-Logos (alle Sponsoren
-angefragt), Straße von Automobile Siehr, Ort des Darts-Abends, Bestätigung Konradsaal Pfarrgasse 1 + Zeiten der
-Damengymnastik, Bogenschießen-Trainingszeiten (Stand 2017), Einverständnis der abgebildeten Personen für die
+`ANPASSEN.md` Abschnitt 5), Fotos aus 2025/26 (kommen nach Weihnachten), Sponsor-Logos von E center Dürr und
+Pflegedienst Thum (alle Sponsoren angefragt), Ort des Darts-Abends, Einverständnis der abgebildeten Personen für die
 übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die Datenschutzerklärung nennt Hetzner als
 Auftragsverarbeiter).
 

@@ -23,7 +23,7 @@ export const sponsors = [
     id: 'automobile-siehr',
     name: 'Automobile Daniel Siehr',
     category: 'Autohaus & Kfz-Werkstatt',
-    place: 'Tauberbischofsheim', // Straße steht nicht auf der Website des Sponsors
+    place: 'Zur Altenau 11, 97941 Tauberbischofsheim', // laut Visitenkarte des Sponsors
     url: 'https://www.automobile-siehr.de/',
   },
   {

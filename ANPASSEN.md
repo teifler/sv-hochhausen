@@ -48,7 +48,7 @@ Vergangene Termine verschwinden automatisch (täglicher Neubau, siehe 8).
 ## 3. Trainingszeiten & Ansprechpersonen
 
 - Zeiten: `src/data/sports.js` → `schedule` (`day`: 1 = Montag … 6 = Samstag, 0 = Sonntag).
-  `confirm: true` blendet den Hinweis „bitte vorher anfragen“ ein (aktuell beim Bogenschießen, Stand 2017 – bitte prüfen).
+  `confirm: true` blendet den Hinweis „bitte vorher anfragen“ ein (für unbestätigte Zeiten; derzeit nirgends nötig).
 - Vorstand & Abteilungsleitungen: `src/data/people.js`.
 
 ## 4. Fotos
@@ -183,12 +183,13 @@ und die „Heute“-Markierung im Wochenplan berechnen sich von selbst.
 ## 12. Vor dem Livegang prüfen
 
 - **Bankverbindung, Spendenquittungen, Beiträge:** am 30.11.2026 vom Verein bestätigt (Abschnitt 9).
-- **Sponsoren:** Vier Sponsoren sind eingetragen (E center Dürr, Automobile Daniel Siehr, Pflegedienst Thum,
-  Kfz-Sachverständigenbüro Stefan Münch), noch ohne Logo. Der Verein hat alle Sponsoren angefragt (30.11.2026); Logos
-  ablegen, sobald sie da sind (Abschnitt 10). Bei Automobile Siehr fehlt die Straße (steht nicht auf deren Website).
+- **Sponsoren:** Vier Sponsoren sind eingetragen, der Verein hat alle angefragt (30.11.2026). Logos liegen vor von
+  Automobile Daniel Siehr (aus der Visitenkarte ausgeschnitten – eine echte Logodatei wäre schöner) und
+  Kfz-Sachverständigenbüro Stefan Münch. Für E center Dürr und Pflegedienst Thum fehlen sie noch; ablegen, sobald sie
+  da sind (Abschnitt 10).
 - **Darts:** Donnerstags ab 19:30 Uhr, aber nur bei genügend Teilnehmern und nach vorheriger Absprache (so steht es
   jetzt auf der Seite). Der Ort fehlt noch.
-- **Konradsaal:** Adresse „Pfarrgasse 1“ (laut Veranstaltungskalender) kurz bestätigen – `src/data/venues.js`/`site.js`.
+- **Konradsaal, Damengymnastik, Bogenschießen:** Adresse und Trainingszeiten am 01.12.2026 vom Verein bestätigt.
 - **Fotos:** Die abgebildeten Personen auf den Vereinsfotos (alte Website/fussball.de) kurz fragen, ob sie mit der neuen
   Website einverstanden sind. Neue Fotos (Instagram/WhatsApp) einfach schicken – Abschnitt 4. Bilder aus 2025/26 gibt
   es, sie kommen voraussichtlich nach Weihnachten.
