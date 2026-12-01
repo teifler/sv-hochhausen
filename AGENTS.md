@@ -271,18 +271,18 @@ eine lange Aufgabe (Total Blocking Time). Alles respektiert `prefers-reduced-mot
 
 ## 8. Qualität & Tooling
 
-| Werkzeug                             | Konfiguration                                 | Hinweise                                                                                                                                               |
-| ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Prettier 3 + `prettier-plugin-astro` | `.prettierrc.json`, `.prettierignore`         | keine Semikolons, einfache Anführungszeichen, Breite 120                                                                                               |
-| ESLint 10 (Flat Config)              | `eslint.config.js`                            | `@eslint/js` recommended, `eslint-plugin-astro` + jsx-a11y, TS-Parser fürs Frontmatter, `eslint-config-prettier`                                       |
-| Vitest 5                             | `vitest.config.js`, `tests/*.test.js`         | nur reine Module (kein DOM); Astro-Komponenten prüft der Build                                                                                         |
-| Playwright 1.64 + axe-core           | `playwright.config.js`, `tests/e2e/*.spec.js` | Chromium, Desktop 1280 px + Handy 360 px; mit PHP `php -S` + `tests/e2e/php-router.php` (wie `.htaccess`, `mail()` → Datei), sonst `scripts/serve.mjs` |
-| Husky 9                              | `.husky/`                                     | `pre-commit` → Commit-Wächter (`scripts/check-staged.mjs`) + lint-staged, `commit-msg` → Wächter + commitlint, `pre-push` → `npm test`                 |
-| lint-staged                          | `package.json` → `lint-staged`                | ESLint `--fix` + Prettier nur auf gestagte Dateien                                                                                                     |
-| commitlint                           | `commitlint.config.js`                        | Conventional Commits, Groß-/Kleinschreibung des Betreffs frei (Deutsch)                                                                                |
-| EditorConfig / VS Code               | `.editorconfig`, `.vscode/`                   | LF, 2 Leerzeichen; `.cmd`/`.ps1` mit CRLF (`.gitattributes`)                                                                                           |
-| GitHub Actions                       | `.github/workflows/ci.yml`, `deploy.yml`      | CI: Prettier, ESLint, Unit-Tests (Node 24.22.2 + 22.23.4), `build:local`, PHP-Lint, E2E inkl. Formulare. Deploy siehe Abschnitt 9                      |
-| Dependabot                           | `.github/dependabot.yml`                      | npm wöchentlich (Astro-Pakete gruppiert), Actions monatlich                                                                                            |
+| Werkzeug                             | Konfiguration                                        | Hinweise                                                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Prettier 3 + `prettier-plugin-astro` | `.prettierrc.json`, `.prettierignore`                | keine Semikolons, einfache Anführungszeichen, Breite 120                                                                                               |
+| ESLint 10 (Flat Config)              | `eslint.config.js`                                   | `@eslint/js` recommended, `eslint-plugin-astro` + jsx-a11y, TS-Parser fürs Frontmatter, `eslint-config-prettier`                                       |
+| Vitest 5                             | `vitest.config.js`, `tests/*.test.js`                | nur reine Module (kein DOM); Astro-Komponenten prüft der Build                                                                                         |
+| Playwright 1.64 + axe-core           | `playwright.config.js`, `tests/e2e/*.spec.js`        | Chromium, Desktop 1280 px + Handy 360 px; mit PHP `php -S` + `tests/e2e/php-router.php` (wie `.htaccess`, `mail()` → Datei), sonst `scripts/serve.mjs` |
+| Husky 9                              | `.husky/`                                            | `pre-commit` → Commit-Wächter (`scripts/check-staged.mjs`) + lint-staged, `commit-msg` → Wächter + commitlint, `pre-push` → `npm test`                 |
+| lint-staged                          | `package.json` → `lint-staged`                       | ESLint `--fix` + Prettier nur auf gestagte Dateien                                                                                                     |
+| commitlint                           | `commitlint.config.js`                               | Conventional Commits, Groß-/Kleinschreibung des Betreffs frei (Deutsch)                                                                                |
+| EditorConfig / VS Code               | `.editorconfig`, `.vscode/`                          | LF, 2 Leerzeichen; `.cmd`/`.ps1` mit CRLF (`.gitattributes`)                                                                                           |
+| GitHub Actions                       | `.github/workflows/ci.yml`, `deploy.yml`             | CI: Prettier, ESLint, Unit-Tests (Node 24.22.2 + 22.23.4), `build:local`, PHP-Lint, E2E inkl. Formulare. Deploy siehe Abschnitt 9                      |
+| Dependabot                           | `.github/dependabot.yml`, `dependabot-automerge.yml` | npm wöchentlich (Astro-Pakete gruppiert), Actions monatlich, 7 Tage Wartezeit. Auto-Merge nur `dev-tools` + indirekte (Minor/Patch), Rest manuell      |
 
 **Tests** (`tests/`): `format` (Datum/Zeitzone), `searchcore` (Normalisierung, Ranking, Escaping), `ics` (Kalender-
 export), `data` (IBAN, Links/Weiterleitungen, Slugs, Spielplan), `webspace` (`config.json` für die Formulare, `.htaccess`,
@@ -326,6 +326,13 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
   `test`, `build`, `ci`, `chore`, `revert`. Beispiele: `feat(termine): Sommerfest 2027 eintragen`,
   `fix(kalender): Semikolons im ICS-Export maskieren`.
 - Hooks nicht mit `--no-verify` umgehen; Fehler beheben.
+- Ruleset „main: CI muss grün sein“: Merges nach `main` brauchen grüne Prüfungen (`Format, Lint & Tests` für beide
+  Node-Versionen, `Build & E2E`). Repo-Admins dürfen die Regel umgehen (direkter Push bleibt möglich). Gemergte
+  Branches löscht GitHub automatisch.
+- Dependabot: Auto-Merge (`.github/workflows/dependabot-automerge.yml`) nur für die Gruppe `dev-tools` und indirekte
+  Abhängigkeiten (Sicherheits-Updates in `package-lock.json`), jeweils Minor/Patch. Astro-Gruppe, ALTCHA, Major-Versionen
+  und GitHub Actions bleiben manuell – sie landen im Build bzw. laufen im Deploy mit dem SFTP-Schlüssel. Ein Auto-Merge
+  löst keinen Deploy aus (Merge per `GITHUB_TOKEN`); der nächtliche Deploy baut ohnehin neu.
 - Reine Formatierungs-Commits stehen in `.git-blame-ignore-revs`
   (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 

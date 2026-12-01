@@ -1,0 +1,35 @@
+# Dependabot: Auto-Merge nur für Updates, die nicht auf die Website gelangen.
+#
+# Automatisch (sobald die Pflicht-Prüfungen der CI grün sind, Regel „main: CI muss grün sein“):
+#   - Gruppe `dev-tools` (Minor/Patch der Entwicklungswerkzeuge – laufen nur in CI und lokal)
+#   - indirekte Abhängigkeiten, Minor/Patch (kommen nur als Sicherheits-Update, nur package-lock.json)
+# Manuell bleiben: Astro-Gruppe, ALTCHA und alle anderen Laufzeit-Pakete, Major-Versionen, GitHub Actions.
+#
+# Hinweis: Merges mit GITHUB_TOKEN starten keine weiteren Workflows – nach einem Auto-Merge läuft also kein
+# Deploy. Das ist gewollt (an der Website ändert sich nichts); der nächtliche Deploy baut ohnehin neu.
+
+name: Dependabot Auto-Merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    name: Auto-Merge prüfen
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'teifler/sv-hochhausen'
+    steps:
+      - name: Metadaten lesen
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Auto-Merge einschalten
+        if: >-
+          steps.meta.outputs.update-type != 'version-update:semver-major' &&
+          (steps.meta.outputs.dependency-group == 'dev-tools' || steps.meta.outputs.dependency-type == 'indirect')
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

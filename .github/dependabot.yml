@@ -6,6 +6,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Neue Versionen erst nach 7 Tagen vorschlagen: gekaperte Versionen werden meist vorher entdeckt und
+    # zurückgezogen. Sicherheits-Updates kommen trotzdem sofort.
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'chore(deps)'
     ignore:
@@ -23,5 +27,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'ci'
