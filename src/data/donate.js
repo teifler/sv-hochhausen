@@ -1,29 +1,26 @@
 /* =========================================================
    Spenden
    ---------------------------------------------------------
-   Bankverbindung des Vereins – Quelle: offizieller Aufnahmeantrag /
-   Beitrittserklärung des Vereins (PDF auf sportverein-hochhausen.de,
-   Kopfzeile „Bank: SV Hochhausen, Sparkasse Tauberfranken“).
-   IBAN-Prüfziffer geprüft (mod 97), BIC passt zur Sparkasse
-   Tauberfranken. Vor dem Livegang vom Kassenwart bestätigen lassen –
-   besonders den Kontoinhaber (Banken gleichen den Empfängernamen
-   bei Überweisungen ab).
+   Bankverbindung des Vereins: Kontoinhaber und IBAN am 30.11.2026 vom
+   Verein bestätigt (bei der Sparkasse geführt als „SPORTVEREIN 1946
+   HOCHHAUSEN/TAUBER E.V.“ – Banken gleichen den Empfängernamen bei
+   Überweisungen ab, Groß-/Kleinschreibung spielt dabei keine Rolle).
+   IBAN-Prüfziffer geprüft (mod 97), BIC passt zur Sparkasse Tauberfranken.
    Ist `iban` leer, zeigt die Spendenseite statt der Kontodaten einen
    Hinweis; der GiroCode (QR für Banking-Apps) entsteht automatisch.
    ========================================================= */
 
 export const donate = {
   bank: {
-    holder: 'SV Hochhausen',
+    holder: 'Sportverein 1946 Hochhausen/Tauber e.V.',
     iban: 'DE48 6735 2565 0002 0366 22',
     bic: 'SOLADES1TBB',
     bankName: 'Sparkasse Tauberfranken',
     reference: 'Spende SV Hochhausen',
   },
-  paypalUrl: null, // optional: PayPal-Spendenlink
-  /* true, sobald der Verein Zuwendungsbestätigungen (Spenden-
-     quittungen) ausstellen kann – bitte mit dem Kassenwart klären. */
-  receipts: null,
+  paypalUrl: null, // PayPal-Spendenlink – der Verein möchte keinen (30.11.2026)
+  /* Der Verein darf Zuwendungsbestätigungen (Spendenquittungen) ausstellen (bestätigt 30.11.2026) */
+  receipts: true,
   contactEmail: 'info@sportverein-hochhausen.de',
   suggestedAmounts: [20, 50, 100, 250],
 }
