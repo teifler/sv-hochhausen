@@ -53,20 +53,14 @@ const rows = [
 
   <section class="svh-section svh-section--soft" id="spenden-formular">
     <div class="svh-container">
-      <div class="svh-layout-aside">
-        <div class="svh-form-card">
-          <h2>Spende ankündigen</h2>
-          <p>
-            Betrag und Zweck auswählen, Kontaktdaten eintragen – wir melden uns und bestätigen deine Spende. Auf Wunsch
-            gibt es eine Spendenquittung.
-          </p>
-          <DonationForm />
-        </div>
+      {/* Bankverbindung zuerst: Sie ist der eigentliche Weg zu spenden (das Formular kündigt nur an). Auf dem Handy
+          steht sie so oben statt nach dem langen Formular; Quelltext- und Bildreihenfolge bleiben gleich (Tab-Reihenfolge). */}
+      <div class="svh-layout-aside svh-layout-aside--start">
         <aside class="svh-aside">
           <div class="svh-bank">
             <div class="svh-bank__head">
               <Icon name="landmark" />
-              <h3>Bankverbindung</h3>
+              <h2>Bankverbindung</h2>
             </div>
             {b.iban ? (
               <dl class="svh-bank__rows">
@@ -125,6 +119,14 @@ const rows = [
             </a>
           </div>
         </aside>
+        <div class="svh-form-card">
+          <h2>Spende ankündigen</h2>
+          <p>
+            Betrag und Zweck auswählen, Kontaktdaten eintragen – wir melden uns und bestätigen deine Spende. Auf Wunsch
+            gibt es eine Spendenquittung.
+          </p>
+          <DonationForm />
+        </div>
       </div>
     </div>
   </section>

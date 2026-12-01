@@ -20,7 +20,19 @@ const trail: Crumb[] = [{ label: 'Start', to: '/' }, ...crumbs, { label: title }
 
 <section class="svh-pagehero">
   <div class="svh-pagehero__bg" data-parallax>
-    <Pic theme={theme} seed={seed} clean width={1600} widths={[800, 1200, 1600]} sizes="100vw" eager w={1600} h={600} />
+    {/* Kopfbereich ist breit und flach (Handy etwa quadratisch) → Hochformat-Fotos auf 4:3 zuschneiden */}
+    <Pic
+      theme={theme}
+      seed={seed}
+      clean
+      width={1600}
+      widths={[800, 1200, 1600]}
+      sizes="100vw"
+      eager
+      maxAspect={0.75}
+      w={1600}
+      h={600}
+    />
   </div>
   <div class="svh-pagehero__scrim"></div>
   <div class="svh-container svh-pagehero__inner">

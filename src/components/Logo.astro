@@ -17,14 +17,11 @@ const wappen: any = Object.values(files)[0]
 let img: { src: string; srcset: string; w: number } | null = null
 if (wappen) {
   const w = Math.round((wappen.width / wappen.height) * size)
-  const densities = [1, 2, 3].filter((d) => w * d <= wappen.width)
-  const opt = await getImage({
-    src: wappen,
-    width: w,
-    densities: densities.length ? densities : [1],
-    format: 'webp',
-    quality: 90,
-  })
+  /* Ein gemeinsamer Satz Breiten für alle Größen (Header, Menü, Footer, Spielkarte): Der Browser wählt
+     per sizes die passende Datei – und lädt das Wappen so nur einmal statt in jeder Größe neu.
+     200 px reichen für die größte Anzeige (Spielkarte, ~66 px breit) auch bei 3-facher Pixeldichte. */
+  const widths = [40, 80, 120, 200].map((x) => Math.min(x, wappen.width)).filter((x, i, a) => a.indexOf(x) === i)
+  const opt = await getImage({ src: wappen, width: Math.min(80, wappen.width), widths, format: 'webp', quality: 90 })
   img = { src: opt.src, srcset: opt.srcSet?.attribute || '', w }
 }
 const uid = `svhc${Math.random().toString(36).slice(2, 8)}`
@@ -35,6 +32,7 @@ const uid = `svhc${Math.random().toString(36).slice(2, 8)}`
     class:list={['svh-logo', cls]}
     src={img.src}
     srcset={img.srcset || undefined}
+    sizes={img.srcset ? `${img.w}px` : undefined}
     width={img.w}
     height={size}
     alt={title}

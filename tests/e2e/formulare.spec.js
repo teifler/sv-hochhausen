@@ -22,7 +22,7 @@ const backdate = (form) => form.locator('[name="ts"]').evaluate((el) => (el.valu
 
 /* Das Widget startet beim ersten Klick ins Formular; warten, bis der Haken gesetzt ist */
 const captchaSolved = (form) =>
-  expect.poll(() => form.locator('altcha-widget').evaluate((w) => w.getState()), { timeout: 60_000 }).toBe('verified')
+  expect.poll(() => form.locator('altcha-widget').evaluate((w) => w.getState?.()), { timeout: 60_000 }).toBe('verified')
 
 const altchaKey = () => {
   const file = readFileSync(path.join(process.env.SVH_STATIC_DIR, 'api/_altcha-key.php'), 'utf8')

@@ -127,6 +127,10 @@
     min-height: auto;
     padding-block: 3rem 2.6rem;
   }
+  /* Handy: beide Aktionen gleich breit untereinander statt zwei unterschiedlich langer Knöpfe */
+  .svh-hero__actions .svh-btn {
+    flex: 1 1 100%;
+  }
   .svh-hero__kicker {
     margin-top: 1.8rem;
     padding-top: 1.2rem;

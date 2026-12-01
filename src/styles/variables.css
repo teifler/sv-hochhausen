@@ -56,8 +56,10 @@
   --svh-shadow-lg: 0 26px 64px -28px rgba(16, 20, 30, 0.45);
 
   /* --- Typografie (Schriften lokal gehostet, kein Google-Server) --- */
-  --svh-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --svh-display: 'Barlow Condensed', 'Arial Narrow', 'Inter Variable', system-ui, sans-serif;
+  --svh-font:
+    'Inter Variable', 'SVH Text Fallback', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  --svh-display: 'Barlow Condensed', 'SVH Display Fallback', 'Arial Narrow', 'Inter Variable', system-ui, sans-serif;
 
   /* --- Header ------------------------------------------ */
   --svh-header-h: 84px;
@@ -79,4 +81,60 @@
   --svh-acc-verein: var(--svh-red);
   --svh-acc-fest: #d6a400;
   --svh-acc-training: #64748b;
+}
+
+/* --- Ersatzschriften mit angepassten Maßen -----------------
+   Bis Inter/Barlow Condensed geladen sind, zeigt der Browser eine
+   Systemschrift (font-display: swap). Damit Zeilen dabei nicht anders
+   umbrechen und die Seite springt (CLS), wird Arial (bzw. Liberation Sans,
+   Arimo, Roboto) per size-adjust auf die Laufweite der Webfont skaliert.
+   Werte gemessen mit fontTools an den Fontsource-Dateien. Barlow steht zu
+   97 % in Versalien (text-transform: uppercase) → an Großbuchstaben gemessen:
+   Barlow 700 = 68,6 % von Arial Bold, Barlow 600 = 68 % von Arial.
+   Inter (gemessen am Fließtext aller Seiten) = 106,4 % von Arial (400) bzw.
+   102,5 % von Arial Bold (600/700).
+   ascent/descent = Maße der Webfont (1000/200 bzw. 1984/494 Einheiten) ÷ size-adjust. */
+@font-face {
+  font-family: 'SVH Display Fallback';
+  font-weight: 700 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'),
+    local('Arimo Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 68.6%;
+  ascent-override: 145.8%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'SVH Display Fallback';
+  font-weight: 100 699;
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo'),
+    local('Roboto'), local('Roboto-Regular');
+  size-adjust: 68%;
+  ascent-override: 147.1%;
+  descent-override: 29.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'SVH Text Fallback';
+  font-weight: 100 549;
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo'),
+    local('Roboto'), local('Roboto-Regular');
+  size-adjust: 106.4%;
+  ascent-override: 91%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'SVH Text Fallback';
+  font-weight: 550 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'),
+    local('Arimo Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 102.5%;
+  ascent-override: 94.5%;
+  descent-override: 23.5%;
+  line-gap-override: 0%;
 }

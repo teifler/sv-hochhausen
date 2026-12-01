@@ -45,6 +45,7 @@ const [rw, rh] = ratio === 'fill' ? [4, 3] : ratio.split('x').map(Number)
     eager={eager}
     photo={photo}
     minScale={minScale}
+    maxAspect={ratio === 'fill' ? undefined : rh / rw}
     w={1200}
     h={Math.round((1200 * rh) / rw)}
   />

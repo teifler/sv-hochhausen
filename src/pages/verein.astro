@@ -146,7 +146,11 @@ const tabs = [
             {officers.map((o) => (
               <div>
                 <dt>{o.role}</dt>
-                <dd>{o.names.join(', ')}</dd>
+                {o.names.length > 0 ? (
+                  <dd>{o.names.join(', ')}</dd>
+                ) : (
+                  <dd class="svh-roles__vacant">derzeit unbesetzt</dd>
+                )}
               </div>
             ))}
           </dl>
