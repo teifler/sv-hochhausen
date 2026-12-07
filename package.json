@@ -67,6 +67,6 @@
     "*.{css,json,md,yml,yaml}": "prettier --write"
   },
   "overrides": {
-    "minimatch": "^11.0.5"
+    "minimatch": "^11.0.10"
   }
 }
