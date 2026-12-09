@@ -213,7 +213,19 @@ function svh_fbde_cache_file(): ?string
     if (!@is_dir($dir) && !@mkdir($dir, 0700) && !@is_dir($dir)) {
         return null;
     }
-    return @is_writable($dir) ? $dir . '/data.json' : null;
+    /* Geteiltes /tmp: nur ein eigenes, echtes Verzeichnis ohne Links nutzen (sonst könnte ein
+       anderes Konto auf dem Server den Zwischenspeicher vorgeben) */
+    $uid = function_exists('posix_geteuid') ? posix_geteuid() : getmyuid();
+    $file = $dir . '/data.json';
+    foreach ([$dir, $file, $file . '.lock'] as $path) {
+        if (@is_link($path)) {
+            return null;
+        }
+    }
+    if (@fileowner($dir) !== $uid || (@fileperms($dir) & 0077) !== 0) {
+        return null;
+    }
+    return @is_writable($dir) ? $file : null;
 }
 
 /** Gespeicherter Stand: ['nextCheck' => int, 'lastError' => ?string, 'teams' => array] – oder null */
