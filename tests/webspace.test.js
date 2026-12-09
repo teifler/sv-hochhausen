@@ -34,6 +34,14 @@ describe('formConfig (/api/config.json für die PHP-Formulare)', () => {
     })
   })
 
+  it('nennt die fussball.de-Teams für /api/fussballde.php', () => {
+    expect(config.fussballde.teams.length).toBeGreaterThan(0)
+    for (const t of config.fussballde.teams) {
+      expect(t.id).toMatch(/^[a-z0-9-]+$/)
+      expect(t.teamId).toMatch(/^[A-Z0-9]{20,40}$/)
+    }
+  })
+
   it('enthält das Wort für den Spamschutz ohne JavaScript', () => {
     expect(config.spamWord).toBe(spamCheck.word)
     expect(spamCheck.word).toMatch(/^\S{4,30}$/)

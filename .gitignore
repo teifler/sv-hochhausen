@@ -9,6 +9,7 @@ dist/
 # Werden beim Build geladen (scripts/prebuild.mjs) – nicht einchecken
 src/assets/photos/pexels-*.jpg
 src/assets/instagram/
+src/assets/fussballde/
 
 # Zugangsdaten – Vorlage ist .env.example
 .env

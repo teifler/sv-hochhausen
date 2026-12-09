@@ -1,6 +1,7 @@
-/* Konfiguration für die PHP-Formulare (wird als /api/config.json gebaut) */
+/* Konfiguration für die PHP-Skripte (wird als /api/config.json gebaut): Formulare + fussball.de-Teams */
 import { donate } from '../data/donate.js'
 import { contactTopics, formMail, spamCheck } from '../data/forms.js'
+import { fussballde } from '../data/fussballde.js'
 
 export function formConfig() {
   const b = donate.bank
@@ -19,5 +20,6 @@ export function formConfig() {
           reference: b.reference || '',
         }
       : null,
+    fussballde: { teams: fussballde.teams.map(({ id, teamId }) => ({ id, teamId })) },
   }
 }

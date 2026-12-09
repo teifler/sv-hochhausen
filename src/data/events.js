@@ -56,11 +56,19 @@ const clubEvents = [
   },
 ]
 
+/* Stabile ID (auch ICS-UID): Spielkennung aus dem fussball.de-Link, sonst Datum + Uhrzeit –
+   Liga- und Pokalspiel am selben Tag dürfen nicht zusammenfallen. */
+function matchId(f) {
+  const key = (f.url || '').match(/\/spiel\/([A-Za-z0-9]+)\/?$/)?.[1]
+  const when = f.time ? `${f.date}-${f.time.replace(':', '')}` : f.date
+  return `spiel-${f.team}-${key ? key.toLowerCase() : when}`
+}
+
 /* Fußballspiele aus fussball.de-Daten */
 const matchEvents = fussballde.fixtures.map((f) => {
   const team = getTeam(f.team)
   return {
-    id: `spiel-${f.team}-${f.date}`,
+    id: matchId(f),
     title: f.isHome ? `Heimspiel gegen ${f.away}` : `Auswärtsspiel bei ${f.home}`,
     date: f.date,
     time: f.time,
@@ -68,7 +76,7 @@ const matchEvents = fussballde.fixtures.map((f) => {
     locationId: f.isHome ? 'sportplatz' : null,
     type: 'fussball',
     provisional: !!f.provisional,
-    url: team?.url || fussballde.clubUrl,
+    url: f.url || team?.url || fussballde.clubUrl,
     description: `${f.home} – ${f.away} · ${f.competition}.`,
   }
 })

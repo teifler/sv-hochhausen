@@ -5,6 +5,9 @@
    1) Stockfotos (Pexels) nach src/assets/photos/ laden
    2) Instagram-Feed (Behold-JSON oder Instagram-Token) laden
       und Bilder nach src/assets/instagram/ speichern
+   3) fussball.de: Tabelle + Spielplan nach
+      src/assets/fussballde/live.json (sonst gelten die Werte
+      aus src/data/fussballde.js)
 
    Das Skript bricht den Build NIE ab: Fehlt das Netz oder ein
    Dienst, nutzt die Seite automatisch SVG-Platzhalter bzw. die
@@ -13,6 +16,7 @@
    Optionen:
      --no-photos        keine Stockfotos laden (oder SVH_PHOTOS=off)
      --no-instagram     Instagram überspringen
+     --no-fussballde    fussball.de überspringen
    Umgebungsvariablen: siehe .env.example
    ========================================================= */
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
@@ -20,10 +24,14 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { allPexelsIds, pexelsUrl } from '../src/lib/pexels.js'
+import { matchplanUrl, parseMatchplan, parseTable, tableUrl } from '../src/lib/fussballde.js'
+import { todayKey } from '../src/lib/format.js'
+import { fussballde as fbdeData } from '../src/data/fussballde.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PHOTO_DIR = path.join(root, 'src/assets/photos')
 const INSTA_DIR = path.join(root, 'src/assets/instagram')
+const FBDE_DIR = path.join(root, 'src/assets/fussballde')
 const args = new Set(process.argv.slice(2))
 
 /* .env (lokal) einlesen, ohne zusätzliche Abhängigkeit */
@@ -177,10 +185,55 @@ async function instagram() {
   }
 }
 
+/* ---------- 3) fussball.de --------------------------------- */
+async function fetchHtml(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'svh-website-build' } })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.text()
+}
+
+async function fussballde() {
+  const file = path.join(FBDE_DIR, 'live.json')
+  if (args.has('--no-fussballde')) {
+    /* alten Stand löschen, sonst nutzt der Build ihn weiter (nicht reproduzierbar) */
+    await rm(file, { force: true })
+    return log('fussball.de: übersprungen')
+  }
+  const asOf = todayKey()
+  /* Abrufzeit je Teil (tableAt, fixturesAt) nur, wenn dieser Teil frisch geladen wurde –
+     die Live-Anzeige (scripts/fussballde-live.js) vergleicht damit. */
+  const out = { teams: {} }
+  for (const { id, teamId } of fbdeData.teams) {
+    const entry = {}
+    try {
+      const t = parseTable(await fetchHtml(tableUrl(teamId)), teamId, asOf)
+      if (t) Object.assign(entry, { tableAt: new Date().toISOString() }, t)
+      else log(`fussball.de: Tabelle (${id}) nicht erkannt`)
+    } catch (e) {
+      log(`fussball.de: Tabelle (${id}) nicht geladen: ${e.message}`)
+    }
+    try {
+      const fixtures = parseMatchplan(await fetchHtml(matchplanUrl(teamId)), { teamId, team: id })
+      if (fixtures) Object.assign(entry, { fixturesAt: new Date().toISOString(), fixtures })
+      else log(`fussball.de: Spielplan (${id}) ohne erkannte Spiele`)
+    } catch (e) {
+      log(`fussball.de: Spielplan (${id}) nicht geladen: ${e.message}`)
+    }
+    out.teams[id] = entry
+    log(
+      `fussball.de (${id}): Tabelle ${entry.standing ? `Platz ${entry.standing.rank}` : '–'}, ` +
+        `${entry.fixtures?.length ?? 0} Spiele`,
+    )
+  }
+  await mkdir(FBDE_DIR, { recursive: true })
+  await writeFile(file, JSON.stringify(out, null, 2))
+}
+
 try {
   await loadDotEnv()
   await photos()
   await instagram()
+  await fussballde()
 } catch (e) {
   log('Unerwarteter Fehler (Build läuft trotzdem weiter):', e?.message || e)
 }

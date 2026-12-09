@@ -447,6 +447,77 @@ html:not(.js) [data-filter-group] {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+/* --- Ligatabelle (beim Build von fussball.de) ------------ */
+.svh-league {
+  margin-top: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--svh-line);
+  border-radius: var(--svh-radius-sm);
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+.svh-league__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.svh-league__table caption {
+  text-align: left;
+  padding: 0.4rem 0 0.6rem;
+  font-family: var(--svh-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--svh-ink);
+}
+.svh-league__table th,
+.svh-league__table td {
+  padding: 0.45rem 0.4rem;
+  border-top: 1px solid var(--svh-line);
+  text-align: center;
+  white-space: nowrap;
+}
+.svh-league__table thead th {
+  border-top: 0;
+  font-family: var(--svh-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--svh-muted);
+}
+.svh-league__table abbr {
+  text-decoration: none;
+}
+.svh-league__table th:nth-child(2) {
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+}
+.svh-league__table tbody th {
+  font-weight: 500;
+}
+.svh-league__table tr.is-own {
+  background: var(--svh-red-soft);
+}
+.svh-league__table tr.is-own th,
+.svh-league__table tr.is-own td {
+  font-weight: 700;
+  color: var(--svh-ink);
+}
+@media (max-width: 560px) {
+  .svh-league {
+    padding-inline: 0.4rem;
+  }
+  .svh-league__wide {
+    display: none;
+  }
+  .svh-league__table th,
+  .svh-league__table td {
+    padding-inline: 0.3rem;
+  }
+}
 .svh-fbde__ph {
   color: var(--svh-muted);
   font-size: 0.9rem;

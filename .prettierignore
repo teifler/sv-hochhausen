@@ -6,3 +6,6 @@ dist/
 coverage/
 package-lock.json
 src/assets/instagram/
+src/assets/fussballde/
+# nachgebautes fussball.de-HTML – Aufbau bewusst wie im Original
+tests/fixtures/

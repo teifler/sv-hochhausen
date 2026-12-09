@@ -7,6 +7,9 @@ import SlashBreak from './SlashBreak.astro'
 
 const team = fussballde.teams[0]
 const s = fussballde.standing
+const table = fussballde.table
+/* Abrufzeit der Tabelle beim Build – die Live-Anzeige ersetzt nur durch neuere Daten */
+const tableAt = fussballde.tableAt || undefined
 
 function classic(w: any) {
   const id = `fbde-${w.id}`
@@ -52,32 +55,91 @@ const widgets = fussballde.widgets
 </div>
 
 {s && (
-  <div class="svh-standing-wrap">
+  <div class="svh-standing-wrap" data-fbde-live={team.id} data-fbde-updated={tableAt}>
     <dl class="svh-standing" aria-label="Tabellenstand">
       <div>
         <dt>Platz</dt>
-        <dd>{s.rank}.</dd>
+        <dd data-fbde-field="rank">{s.rank}.</dd>
       </div>
       <div>
         <dt>Punkte</dt>
-        <dd>{s.points}</dd>
+        <dd data-fbde-field="points">{s.points}</dd>
       </div>
       <div>
         <dt>Spiele</dt>
-        <dd>{s.games}</dd>
+        <dd data-fbde-field="games">{s.games}</dd>
       </div>
       <div>
         <dt>S / U / N</dt>
-        <dd>
+        <dd data-fbde-field="record">
           {s.won} / {s.drawn} / {s.lost}
         </dd>
       </div>
       <div>
         <dt>Tore</dt>
-        <dd>{s.goals}</dd>
+        <dd data-fbde-field="goals">{s.goals}</dd>
       </div>
     </dl>
-    <p class="svh-standing__note">Stand {fmtLong(s.asOf)} laut fussball.de – tagesaktuell im Spielplan.</p>
+    <p class="svh-standing__note" data-fbde-note>
+      Stand {fmtLong(s.asOf)} laut fussball.de.
+    </p>
+  </div>
+)}
+
+{s && (
+  <div
+    class="svh-league"
+    data-fbde-table={team.id}
+    data-fbde-team-id={team.teamId}
+    data-fbde-updated={tableAt}
+    hidden={!table}
+  >
+    <table class="svh-league__table">
+      <caption>Tabelle · {team.league}</caption>
+      <thead>
+        <tr>
+          <th scope="col">
+            <abbr title="Platz">Pl.</abbr>
+          </th>
+          <th scope="col">Mannschaft</th>
+          <th scope="col">
+            <abbr title="Spiele">Sp.</abbr>
+          </th>
+          <th scope="col" class="svh-league__wide">
+            <abbr title="Siege">S</abbr>
+          </th>
+          <th scope="col" class="svh-league__wide">
+            <abbr title="Unentschieden">U</abbr>
+          </th>
+          <th scope="col" class="svh-league__wide">
+            <abbr title="Niederlagen">N</abbr>
+          </th>
+          <th scope="col">Tore</th>
+          <th scope="col">
+            <abbr title="Punkte">Pkt.</abbr>
+          </th>
+        </tr>
+      </thead>
+      <tbody data-fbde-rows>
+        {(table || []).map((row: any) => (
+          <tr class={row.teamId === team.teamId ? 'is-own' : undefined}>
+            <td>{row.rank}.</td>
+            <th scope="row">
+              <SlashBreak text={row.name} />
+              {row.teamId === team.teamId && <span class="svh-visually-hidden"> (unsere Mannschaft)</span>}
+            </th>
+            <td>{row.games}</td>
+            <td class="svh-league__wide">{row.won}</td>
+            <td class="svh-league__wide">{row.drawn}</td>
+            <td class="svh-league__wide">{row.lost}</td>
+            <td>{row.goals}</td>
+            <td>
+              <b>{row.points}</b>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </div>
 )}
 
@@ -146,4 +208,5 @@ const widgets = fussballde.widgets
 )}
 <script>
   import '../scripts/embeds.js'
+  import '../scripts/fussballde-live.js'
 </script>

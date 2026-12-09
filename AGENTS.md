@@ -8,7 +8,7 @@ Menschen. `CLAUDE.md` bindet diese Datei nur ein. Inhaltspflege für Vereinsmitg
 |              |                                                                                                            |
 | ------------ | ---------------------------------------------------------------------------------------------------------- |
 | Projekt      | Website des **Sportverein 1946 Hochhausen/Tauber e.V.**                                                    |
-| Stack        | Astro 7.4 (rein statisch) · Vanilla-JS · CSS-Custom-Properties · Formulare als PHP auf dem Webspace        |
+| Stack        | Astro 7.4 (rein statisch) · Vanilla-JS · CSS-Custom-Properties · Formulare + fussball.de als PHP           |
 | Node         | **24.22.2** laut `.nvmrc` (`nvm use`); erlaubt `>=22.23.4 <23 \|\| >=24.22.1` (Brotli-Fix CVE-2026-111497) |
 | Inhalte      | ausschließlich `src/data/*.js`                                                                             |
 | Qualität     | Prettier · ESLint (inkl. a11y) · Vitest · Husky + lint-staged + commitlint · GitHub Actions                |
@@ -56,7 +56,8 @@ Nordic Walking, Wandern) gleichwertig darstellen.
 
 - **Astro 7.4** (Rust-Compiler), Ausgabe rein statisch nach `dist/` (kein Adapter). Beim Build entsteht zusätzlich die
   `.htaccess` (Integration in `astro.config.mjs`, Inhalt aus `src/lib/htaccess.js`).
-- **Webspace:** Apache + PHP (≥ 7.4). Kontakt- und Spendenformular sind PHP-Dateien in `public/api/` (Abschnitt 6.5).
+- **Webspace:** Apache + PHP (≥ 7.4). Kontakt- und Spendenformular (Abschnitt 6.5) und der fussball.de-Abruf
+  (Abschnitt 6.3) sind PHP-Dateien in `public/api/`.
 - `@astrojs/sitemap`, `qrcode` (GiroCode), `altcha` (Spamschutz-Widget, Version fest gepinnt), Fontsource (Inter
   Variable, Barlow Condensed 600/700; `font-weight: 500` fällt automatisch auf 600) – Schriften lokal.
 - Kein UI-Framework. Interaktivität = Vanilla-JS-Module in `src/scripts/`, eingebunden über `<script>` in Komponenten
@@ -80,9 +81,9 @@ Nordic Walking, Wandern) gleichwertig darstellen.
 | Befehl                                      | Zweck                                                                                        |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `npm run dev`                               | Dev-Server http://localhost:4321 (Formulare brauchen PHP – lokal nur per `test:e2e` mit PHP) |
-| `npm run build`                             | `prebuild.mjs` (Pexels + Instagram laden) → `astro build`                                    |
-| `npm run build:local`                       | Build ohne Downloads (SVG-Platzhalter) – für Sandbox/CI ohne Netz                            |
-| `npm run photos`                            | nur Fotos/Instagram laden                                                                    |
+| `npm run build`                             | `prebuild.mjs` (Pexels, Instagram, fussball.de laden) → `astro build`                        |
+| `npm run build:local`                       | Build ohne Downloads (SVG-Platzhalter, löscht alten fussball.de-Stand) – für Sandbox/CI      |
+| `npm run photos`                            | nur Fotos, Instagram und fussball.de laden (ohne Build)                                      |
 | `npm run validate`                          | Prettier-Check + ESLint + Unit-Tests (wie die CI)                                            |
 | `npm run format` / `format:check`           | Prettier schreiben / prüfen                                                                  |
 | `npm run lint` / `lint:fix`                 | ESLint (JS + Astro + a11y)                                                                   |
@@ -175,9 +176,36 @@ nur für Vorschau-Dateien, nie für die Live-Seite (Datenschutz: keine Drittanfr
   Button `[data-embed-load]`, Checkbox `[data-embed-remember]` (localStorage `svh-consent-<key>`, aktuell `fussballde`,
   `facebook`), Ziel `[data-embed-slot]` mit `<template>`. `<script>`-Tags werden **sequenziell** neu erzeugt
   (extern → onload → inline). Schlüssel stehen auch in der Datenschutzerklärung.
-- fussball.de: `components/FussballDe.astro` (nutzt `embeds.js`). Widget-Code steht als String in
-  `fussballde.widgets[].embedHtml` und wird in `<template>` gerendert, erst nach Klick geklont. Ohne Widget-Code:
-  Link-Kacheln zu fussball.de. Der Tabellenstand `standing` ist statisch (Stand-Datum anzeigen!).
+- fussball.de (keine offizielle API) – zwei Stufen, gleiche Logik:
+  1. **Build:** `prebuild.mjs` lädt pro Team in `data/fussballde.js → teams` die HTML-Abschnitte, die die Teamseite
+     selbst nachlädt (`ajax.team.table`, `ajax.team.matchplan`), `lib/fussballde.js` liest Tabelle + Spiele →
+     `src/assets/fussballde/live.json` (gitignored; je Team `tableAt`/`fixturesAt` = Abrufzeit, nur für frisch
+     geladene Teile). `data/fussballde.js` mischt sie per `import.meta.glob` über `standing`/`fixtures` (Rückfall) und
+     ergänzt `table` und `tableAt`. In reinem Node (prebuild) wirft `import.meta.glob` → abgefangen. `build:local`
+     lädt nicht und löscht eine alte `live.json` (`--no-fussballde`, reproduzierbarer Build). Daraus: nächstes Spiel,
+     Termine (ID aus der Spielkennung im fussball.de-Link, sonst Datum + Uhrzeit), Kalender, Tabelle im HTML; die
+     Abrufzeit steht als `data-fbde-updated` an Tabellenstand und Ligatabelle.
+  2. **Live:** `public/api/fussballde.php` (+ Parser `_fussballde.php`, PHP-Port von `lib/fussballde.js` – Änderungen
+     immer in beiden!) holt dieselben Abschnitte. Zwischenspeicher 10 min im Temp-Verzeichnis (nach Fehler 2 min),
+     `flock` gegen parallele Abrufe, Stand nach dem Sperren neu gelesen. Je Team und Teil eine Abrufzeit
+     (`tableAt`, `fixturesAt`), nur bei Erfolg erneuert; bei Fehlern bleibt der alte Teil, aber höchstens 7 Tage.
+     Gespeichert mit `teamId` – neue Team-ID (Saison) verwirft den alten Eintrag. Fehler nur bei Zustandswechsel ins
+     PHP-Fehlerlog (`lastError`). Temp-Verzeichnis/Sperre nicht nutzbar → Hinweis im Log, Abruf ohne
+     Zwischenspeicher. Antwort immer 200 + `no-store` (ohne Daten `{ok: false}` – ein 503 erzeugte einen
+     Konsolenfehler). Team-IDs aus `config.json → fussballde.teams`.
+     `scripts/fussballde-live.js` lädt das nach dem Seitenaufbau (Zeitlimit 15 s) und ersetzt Tabellenstand +
+     Ligatabelle (`[data-fbde-live]`, `[data-fbde-table]`) nur, wenn `tableAt` neuer ist als `data-fbde-updated`
+     (oder der Build keine Zeit hat). Eigene Zeile: `.is-own` + unsichtbar „(unsere Mannschaft)“
+     (`.svh-visually-hidden`). Nächstes Spiel/Termine bleiben beim Build-Stand. Ohne PHP (dev, `serve.mjs`) still
+     nichts. Besucher fragen nur den eigenen Webspace → keine Drittanfrage.
+     Ergebnisse sind bei fussball.de per Schrift verschleiert und werden bewusst nicht ausgewertet. Erkennt ein Parser
+     nichts → `null` → Rückfall. Tests: `tests/fussballde.test.js` (JS) und `tests/e2e/fussballde.spec.js` (PHP,
+     vergleicht das PHP-Ergebnis mit `lib/fussballde.js`) auf denselben nachgebauten Ausschnitten
+     `tests/fixtures/fussballde/*.html` (`SVH_FBDE_SOURCE` in `playwright.config.js` → PHP liest Dateien statt
+     fussball.de).
+     `components/FussballDe.astro`: Tabellenstand, Ligatabelle (`.svh-league`), optional Widgets (nutzt `embeds.js`):
+     Widget-Code als String in `fussballde.widgets[].embedHtml`, in `<template>` gerendert, erst nach Klick geklont. Ohne
+     Widget-Code: Link-Kacheln zu fussball.de.
 
 ### 6.4 Animationen
 
@@ -286,7 +314,7 @@ eine lange Aufgabe (Total Blocking Time). Alles respektiert `prefers-reduced-mot
 
 **Tests** (`tests/`): `format` (Datum/Zeitzone), `searchcore` (Normalisierung, Ranking, Escaping), `ics` (Kalender-
 export), `data` (IBAN, Links/Weiterleitungen, Slugs, Spielplan), `webspace` (`config.json` für die Formulare, `.htaccess`,
-ALTCHA-Schlüsseldatei).
+ALTCHA-Schlüsseldatei), `fussballde` (Parser für Tabelle/Spielplan, nachgebaute HTML-Ausschnitte).
 Neue reine Logik gehört in `src/lib/` bzw. `src/scripts/` als DOM-freies Modul mit Test – DOM-Code (z. B. `modal.js`)
 importiert sie nur.
 
@@ -301,7 +329,9 @@ Mobile-Untermenü, „Nach oben“. `interaktion` – Mobile-Menü (Fokus, Escap
 Suche (ß/ss), Termin-Modal + `.ics`-Download, Facebook erst nach Klick, Weiterleitungen alter Adressen. `formulare`
 (nur mit PHP, in der CI erzwungen per `SVH_E2E_PHP=1`) – Kontakt/Spende mit und ohne JavaScript (echtes ALTCHA-Widget
 bzw. Spamschutz-Wort), Mail-Inhalt, Header-Injection, Honeypot, Zeitsperre, ALTCHA (Aufgabe, mit `altcha/lib` signierte
-Lösung, Wiederholung, abgelaufen, fremder Schlüssel, verändert), Validierung, gesperrte Interna. Neue Seiten deckt die
+Lösung, Wiederholung, abgelaufen, fremder Schlüssel, verändert), Validierung, gesperrte Interna. `fussballde` – Endpunkt-JSON, gleiches Ergebnis wie der
+JS-Parser, nur GET, Parser gesperrt, Fußballseite übernimmt den Live-Stand (nur mit PHP); Live-Anzeige mit
+nachgestellter Antwort: neuere Daten ersetzen, ältere und `{ok: false}` nicht (immer). Neue Seiten deckt die
 Sitemap automatisch ab.
 
 **Lighthouse** (Ziel: 100 in allen vier Kategorien, mobil und desktop): gegen den Produktions-Build (`npm run build`,
@@ -338,8 +368,9 @@ Link-Check: keine `href="#"`, alle internen Links/Anker existieren.
 
 ### Deploy (`.github/workflows/deploy.yml`)
 
-- Läuft **nach erfolgreicher CI auf `main`** (`workflow_run`), **nachts** (kommende Termine, Instagram) und manuell.
-  Baut mit `npm run build` (inkl. Stockfotos/Instagram) und spiegelt `dist/` per **SFTP mit Deploy-Schlüssel**
+- Läuft **nach erfolgreicher CI auf `main`** (`workflow_run`), **nachts** (kommende Termine, Instagram, fussball.de)
+  und manuell.
+  Baut mit `npm run build` (inkl. Stockfotos, Instagram, fussball.de) und spiegelt `dist/` per **SFTP mit Deploy-Schlüssel**
   (`lftp mirror --reverse --delete`; `.well-known/` und `cgi-bin/` bleiben unangetastet).
 - Eingeschaltet über die Repository-Variable `DEPLOY_ENABLED = true`. Verbindungsdaten nur als Secrets der Environment
   `production` (nur `main`): `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY`,
@@ -375,7 +406,8 @@ Absprache“, kein WhatsApp-Kanal, derzeit keine News. Wappen als Vektordatei ge
 Sonntag 01.08.), Konradsaal Pfarrgasse 1 + Zeiten der Damengymnastik, Bogenschießen Do 18–20 und Sa 14–16 Uhr. Logos
 von Automobile Siehr (aus der Visitenkarte, daher auch die Straße) und Kfz-Sachverständigenbüro Münch geliefert.
 
-**Vom Verein zu liefern:** fussball.de-Widget-Code, Instagram-Verbindung (Behold-Feed-URL, ohne Passwort – siehe
+**Vom Verein zu liefern:** fussball.de-Widget-Code (optional, nur für Ergebnisse – Spielplan und Tabelle laufen
+automatisch), Instagram-Verbindung (Behold-Feed-URL, ohne Passwort – siehe
 `ANPASSEN.md` Abschnitt 5), Fotos aus 2025/26 (kommen nach Weihnachten), Sponsor-Logos von E center Dürr und
 Pflegedienst Thum (alle Sponsoren angefragt), Ort des Darts-Abends, Einverständnis der abgebildeten Personen für die
 übernommenen Vereinsfotos, Vertrag zur Auftragsverarbeitung mit Hetzner (die Datenschutzerklärung nennt Hetzner als
