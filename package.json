@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/prebuild.mjs && astro build",
-    "build:local": "node scripts/prebuild.mjs --no-photos --no-instagram && astro build",
+    "build:local": "node scripts/prebuild.mjs --no-photos --no-instagram --no-fussballde && astro build",
     "photos": "node scripts/prebuild.mjs",
     "preview": "astro preview",
     "check": "astro check",

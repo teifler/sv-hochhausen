@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { documents } from '../src/data/documents.js'
+import { events } from '../src/data/events.js'
 import { donate } from '../src/data/donate.js'
 import { fussballde } from '../src/data/fussballde.js'
 import { news } from '../src/data/news.js'
@@ -80,6 +81,12 @@ describe('Inhalte', () => {
       const slugs = list.map((x) => x.slug)
       expect(new Set(slugs).size).toBe(slugs.length)
     }
+  })
+
+  it('Termin-IDs (auch Spiele, ICS-UID) sind eindeutig und URL-tauglich', () => {
+    const ids = events.map((e) => e.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9-]+$/)
   })
 
   it('Trainingszeiten haben gültige Wochentage und Uhrzeiten', () => {

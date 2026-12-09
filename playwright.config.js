@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test'
    Getestet wird wie ein Besucher: Desktop (1280 px) und kleines Handy (360 px).
 
    Mit PHP (in der CI immer, lokal falls installiert) läuft der Build in `php -S` – dann werden auch die
-   Formulare getestet. mail() schreibt dabei in eine Datei statt E-Mails zu verschicken. Ohne PHP genügt
+   Formulare und /api/fussballde.php getestet. mail() schreibt dabei in eine Datei statt E-Mails zu verschicken. Ohne PHP genügt
    scripts/serve.mjs, die Formular-Tests werden übersprungen. SVH_E2E_PHP=1 erzwingt PHP (CI). */
 const PORT = 4173
 process.env.SVH_STATIC_DIR ||= 'dist'
@@ -17,6 +17,8 @@ const phpAvailable = spawnSync('php', ['-v'], { stdio: 'ignore' }).status === 0
 if (process.env.SVH_E2E_PHP === '1' && !phpAvailable) throw new Error('SVH_E2E_PHP=1, aber kein PHP gefunden')
 process.env.SVH_E2E_PHP ||= phpAvailable ? '1' : '0'
 process.env.SVH_MAIL_LOG ||= path.join(os.tmpdir(), `svh-e2e-mails-${process.pid}.log`)
+/* /api/fussballde.php liest in den Tests nachgebaute Seiten statt fussball.de (kein Netz nötig) */
+process.env.SVH_FBDE_SOURCE ||= path.resolve('tests/fixtures/fussballde')
 
 const phpServer = [
   'php',

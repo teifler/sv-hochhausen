@@ -43,7 +43,7 @@ Einen Block kopieren und oben in die Liste einfügen:
 ```
 
 Vergangene Termine verschwinden automatisch (täglicher Neubau, siehe 8).
-**Fußballspiele** stehen in `src/data/fussballde.js` unter `fixtures` (gleiches Prinzip).
+**Fußballspiele** kommen automatisch von fussball.de (siehe 6) – nichts eintragen.
 
 ## 3. Trainingszeiten & Ansprechpersonen
 
@@ -112,7 +112,20 @@ erst dann werden Daten an Meta übertragen (2-Klick-Lösung, siehe Datenschutzer
 die `url` auf `null` setzen – Buttons und Timeline verschwinden automatisch; den Facebook-Absatz in
 `src/pages/datenschutz.astro` dann ebenfalls entfernen.
 
-## 6. fussball.de: Spielplan & Tabelle live
+## 6. fussball.de: Spielplan & Tabelle
+
+**Läuft automatisch.** Tabellenstand und komplette Tabelle auf der Fußballseite holt die Website laufend von
+fussball.de (in der Regel höchstens 10 Minuten alt). Nächstes Spiel (Startseite) und die Spiele im Kalender kommen beim nächtlichen
+Neubau dazu – sofort geht es über GitHub → Actions → „Deploy“ → „Run workflow“. Alles bezieht sich auf die
+**SpG Hochhausen/Tauberb.'heim 3**.
+
+- Ist fussball.de beim Neubau nicht erreichbar, gelten `standing` und `fixtures` in `src/data/fussballde.js` als Ersatz.
+- **Neue Saison:** Die Mannschaft bekommt auf fussball.de eine neue Team-ID. In `src/data/fussballde.js` bei `teams`
+  `url` und `teamId` (aus der Adresse der Teamseite) sowie `season` und `league` anpassen.
+- Ergebnisse vergangener Spiele zeigt die Website nicht selbst (fussball.de verschlüsselt sie) – dafür der Link auf
+  fussball.de bzw. die Widgets unten.
+
+**Optional – Ergebnisse live per Widget:**
 
 1. Auf [fussball.de](https://www.fussball.de) mit dem Vereinszugang anmelden → **„Widgets“** → neues Widget.
 2. Mannschaft **SpG Hochhausen/Tauberb.'heim 3** wählen, Typ „Spielplan“ bzw. „Tabelle“ → Code kopieren.
@@ -121,8 +134,7 @@ die `url` auf `null` setzen – Buttons und Timeline verschwinden automatisch; d
    { id: 'tabelle', team: 'herren', title: 'Tabelle', embedHtml: `HIER DEN KOPIERTEN CODE EINFÜGEN`, widgetId: null },
    ```
    (Backticks `` ` `` verwenden, dann darf der Code Anführungszeichen enthalten.)
-   Die Widgets laden erst nach Klick auf „Inhalte laden“ (Datenschutz). Den Tabellenstand-Kasten (`standing`) gelegentlich
-   aktualisieren oder entfernen (`standing: null`).
+   Die Widgets laden erst nach Klick auf „Inhalte laden“ (Datenschutz).
 
 ## 7. Kontakt- & Spendenformular (E-Mail-Versand)
 

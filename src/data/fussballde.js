@@ -7,14 +7,19 @@
    Spielgemeinschaft mit dem TSV 1863 Tauberbischofsheim
    (laut tsv-1863.de seit der Saison 2000/01).
 
-   Live-Daten (Spielplan, Ergebnisse, Tabelle) kommen über die
-   offiziellen fussball.de-Widgets. Den Widget-Code erzeugt ein
-   Vereinsverantwortlicher nach Login auf fussball.de unter
-   „Widgets" und fügt ihn unten bei `embedHtml` ein
-   (Schritt-für-Schritt: ANPASSEN.md).
+   AUTOMATISCH: Tabellenstand und Spielplan lädt der Build jede
+   Nacht von fussball.de (scripts/prebuild.mjs → lib/fussballde.js).
+   `standing` und `fixtures` unten sind nur der Rückfall, falls
+   fussball.de nicht erreichbar ist – sie müssen nicht gepflegt
+   werden.
+
+   Optional zusätzlich: die offiziellen fussball.de-Widgets
+   (Ergebnisse live). Den Widget-Code erzeugt ein Verantwortlicher
+   nach Login auf fussball.de unter „Widgets" und fügt ihn unten
+   bei `embedHtml` ein (Schritt-für-Schritt: ANPASSEN.md).
    ========================================================= */
 
-export const fussballde = {
+const manual = {
   club: 'SV Hochhausen',
   clubUrl: 'https://www.fussball.de/verein/sv-hochhausen-baden/-/id/00ES8GN9A000009DVV0AG08LVUPGND5I',
   clubId: '00ES8GN9A000009DVV0AG08LVUPGND5I',
@@ -40,10 +45,10 @@ export const fussballde = {
     },
   ],
 
-  /* Zwischenstand laut fussball.de (nur Anzeige, keine Live-Daten) */
+  /* Rückfall: Zwischenstand laut fussball.de (beim Build automatisch ersetzt) */
   standing: {
-    asOf: '2026-10-27',
-    rank: 5,
+    asOf: '2026-12-09',
+    rank: 6,
     points: 10,
     games: 8,
     won: 3,
@@ -61,14 +66,14 @@ export const fussballde = {
     { id: 'tabelle', team: 'herren', title: 'Tabelle · Kreisklasse B, Staffel 2', embedHtml: null, widgetId: null },
   ],
 
-  /* Optional: nächste Spiele von Hand eintragen (Stand laut fussball.de).
-     Vergangene Spiele blendet die Seite beim täglichen Neubau
-     automatisch aus. Ansetzungen können sich kurzfristig ändern. */
+  /* Rückfall: nächste Spiele (beim Build automatisch durch den
+     Spielplan von fussball.de ersetzt). Vergangene Spiele blendet
+     die Seite beim täglichen Neubau automatisch aus. */
   fixtures: [
     {
       team: 'herren',
-      date: '2027-04-11',
-      time: '13:00',
+      date: '2027-04-09',
+      time: '19:00',
       home: "SpG Hochhausen/Tauberb.'heim 3",
       away: 'SpG Vikt. Wertheim 3/Grünenwört',
       isHome: true,
@@ -77,6 +82,40 @@ export const fussballde = {
     },
   ],
 }
+
+/* Beim Build geladene Daten (src/assets/fussballde/live.json, gitignored).
+   import.meta.glob gibt es nur in Vite/Astro – in reinem Node (prebuild.mjs)
+   wirft der Aufruf, dann gelten die Werte oben. */
+function loadLive() {
+  try {
+    const files = import.meta.glob('../assets/fussballde/live.json', { eager: true, import: 'default' })
+    return Object.values(files)[0] || null
+  } catch {
+    return null
+  }
+}
+const live = loadLive()
+
+/* Nur Teile, die beim Build wirklich geladen wurden, ersetzen den Rückfall. `tableAt` = Abrufzeit
+   der Tabelle (ISO) – die Live-Anzeige ersetzt den Build-Stand nur durch neuere Daten. */
+function merge(base, data) {
+  const t = data?.teams || {}
+  const first = t[base.teams[0]?.id] || {}
+  const liveFixtures = base.teams.filter((team) => t[team.id]?.fixtures)
+  const liveTable = !!(first.standing && first.table)
+  return {
+    ...base,
+    tableAt: liveTable ? first.tableAt || null : null,
+    standing: liveTable ? first.standing : base.standing,
+    table: liveTable ? first.table : null,
+    fixtures: [
+      ...base.fixtures.filter((f) => !t[f.team]?.fixtures),
+      ...liveFixtures.flatMap((team) => t[team.id].fixtures),
+    ],
+  }
+}
+
+export const fussballde = merge(manual, live)
 
 export function getTeam(id) {
   return fussballde.teams.find((t) => t.id === id) || null
